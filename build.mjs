@@ -22,6 +22,12 @@ const ADSENSE_SLOTS_EVENTS = ['8907981051', '7594899382', '2763364208'];
 // Article ads (top banner, middle unit, bottom banner). Using the Event display units until dedicated
 // "Article top/middle/bottom" units are made in AdSense; swap the IDs here.
 const ADSENSE_SLOTS_ARTICLE = { top: '8907981051', mid: '7594899382', bottom: '2763364208' };
+// Experiment (2026-11-28): 728x90 leaderboard under the header on every public page (not admin,
+// not articles, which have their own top banner). Desktop/tablet only (hidden under 760px, not pushed
+// when hidden). Uses the "Home feed photo" display unit until a dedicated "Top leaderboard" unit exists.
+// Off: TOP_AD=off or empty this ID.
+const ADSENSE_SLOT_TOP = (process.env.TOP_AD || '').toLowerCase() === 'off' ? '' : '9482696125';
+const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(i.offsetWidth)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
 const ADS_ON = (process.env.ADS || '').toLowerCase() !== 'off';
@@ -788,6 +794,7 @@ ${admin ? '' : ADSENSE_SCRIPT}
     <a class="btn btn-ink btn-sm btn-stack" href="${esc(link('/signup/'))}"${pathname === '/signup/' ? ' aria-current="page"' : ''}><span class="btn-main">Sign Up</span><span class="btn-sub">Never Miss A Signing</span></a>
   </div>
 </header>
+${admin || pathname.startsWith('/articles/') && pathname !== '/articles/' || pathname === '/offline/' ? '' : topAd()}
 <main id="main">
 ${body}
 </main>
