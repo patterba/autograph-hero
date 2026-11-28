@@ -2924,7 +2924,7 @@ function leaguePage(lg, hubs) {
     adsFor: lg,
     list,
     sections: [{ title: `All ${lg.name} team pages`, items: current, path: (t) => teamPath(t.slug) }, { title: 'Former team names', items: former, path: (t) => teamPath(t.slug) }],
-    title: `${lg.name} Autograph Signings by Team ${THIS_YEAR}`,
+    title: `${lg.name} Autograph Signings by Team`,
     description: `${lg.name} autograph signings for all ${lg.teams.length} teams${n ? `: ${n} upcoming` : ''}. Pick your team to see signings with current and former players, with dates, prices and order deadlines.`,
   });
 }
@@ -2967,7 +2967,7 @@ function teamPage(t) {
     pastTitle: `Last ${Math.min(5, t.past.length)} ${t.name} signing${Math.min(5, t.past.length) === 1 ? '' : 's'}`,
     pastMore: { path: teamArchivePath(t.slug), label: `All ${t.past.length} past ${t.name} signings` },
     sections: [{ title: `${t.name} signers`, items: people, path: (o) => signerPath(o.slug) }],
-    title: `${t.name} Autograph Signings ${THIS_YEAR}${n ? ` (${n} upcoming)` : ''}`,
+    title: `${t.name} Autograph Signings${n ? ` (${n} upcoming)` : ''}`,
     description: n
       ? `Upcoming autograph signings with current and former ${t.name} players: ${people.filter((p) => p.list.length).slice(0, 4).map((p) => p.name).join(', ')}. Dates, prices and order deadlines.`
       : `Get an email when a current or former ${t.name} player has an autograph signing.`,
