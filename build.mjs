@@ -3142,7 +3142,7 @@ ${crumbsNav(trail)}
     </div>
   </div>
   ${keys.length ? `<div class="cal" data-cal>
-    <div class="cal-head"><button type="button" class="btn btn-sm" data-cal-prev aria-label="Previous month">‹</button><h2 data-cal-title>${esc(monthName(keys[0]))}</h2><button type="button" class="btn btn-sm" data-cal-next aria-label="Next month">›</button></div>
+    <div class="cal-head"><button type="button" class="btn btn-sm" data-cal-prev aria-label="Previous month">‹</button><h2 data-cal-title>${esc(monthName(keys[0]))}</h2><button type="button" class="btn btn-sm cal-next" data-cal-next>Next Month ›</button></div>
     ${keys.map((k, i) => `<div class="cal-month" data-month="${k}" data-title="${esc(monthName(k))}"${i ? ' hidden' : ''}>${monthGrid(k, months.get(k))}</div>`).join('\n')}
   </div>` : ''}
   <div class="shows-list" data-list hidden>
