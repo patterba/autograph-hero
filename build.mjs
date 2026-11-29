@@ -3142,7 +3142,7 @@ ${crumbsNav(trail)}
     </div>
   </div>
   ${keys.length ? `<div class="cal" data-cal>
-    <div class="cal-head"><button type="button" class="btn btn-sm" data-cal-prev aria-label="Previous month">‹</button><h2 data-cal-title>${esc(monthName(keys[0]))}</h2><button type="button" class="btn btn-sm cal-next" data-cal-next>Next Month ›</button></div>
+    <div class="cal-head"><button type="button" class="btn btn-sm" data-cal-prev aria-label="Previous month">‹</button><h2 data-cal-title>${esc(monthName(keys[0]))}</h2><button type="button" class="btn btn-sm cal-next" data-cal-next>${keys[1] ? `To ${esc(monthName(keys[1]))}` : 'Next'} ›</button></div>
     ${keys.map((k, i) => `<div class="cal-month" data-month="${k}" data-title="${esc(monthName(k))}"${i ? ' hidden' : ''}>${monthGrid(k, months.get(k))}</div>`).join('\n')}
   </div>` : ''}
   <div class="shows-list" data-list hidden>
@@ -3155,7 +3155,7 @@ ${crumbsNav(trail)}
 (function(){var r=document.querySelector('[data-shows]');if(!r)return;var kind='',st='',ms=[].slice.call(r.querySelectorAll('.cal-month')),i=0,t=r.querySelector('[data-cal-title]');
 function apply(){var n=0;r.querySelectorAll('.cal-chip,.show-card').forEach(function(e){var ok=(!kind||e.dataset.kind===kind)&&(!st||e.dataset.state===st);e.hidden=!ok;if(ok&&e.classList.contains('show-card'))n++});
 r.querySelectorAll('.shows-month').forEach(function(m){m.hidden=!m.querySelector('.show-card:not([hidden])')});r.querySelector('[data-shows-none]').hidden=n>0}
-function show(j){if(!ms.length)return;i=Math.max(0,Math.min(ms.length-1,j));ms.forEach(function(m,k){m.hidden=k!==i});t.textContent=ms[i].dataset.title;r.querySelector('[data-cal-prev]').disabled=i===0;r.querySelector('[data-cal-next]').disabled=i===ms.length-1}
+function show(j){if(!ms.length)return;i=Math.max(0,Math.min(ms.length-1,j));ms.forEach(function(m,k){m.hidden=k!==i});t.textContent=ms[i].dataset.title;r.querySelector('[data-cal-prev]').disabled=i===0;var nb=r.querySelector('[data-cal-next]');nb.disabled=i===ms.length-1;nb.textContent=(ms[i+1]?'To '+ms[i+1].dataset.title:'Next')+' \u203a'}
 r.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-kind-pick')){kind=b.dataset.kindPick;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b)});apply()}
 else if(b.hasAttribute('data-view')){var cal=b.dataset.view==='cal';b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b)});var c=r.querySelector('[data-cal]');if(c)c.hidden=!cal;r.querySelector('[data-list]').hidden=cal}
