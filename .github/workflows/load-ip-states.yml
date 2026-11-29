@@ -1,11 +1,12 @@
-# Loads public.ip_states (US IP -> state, DB-IP Lite, CC BY 4.0) for the admin "Top 5 states" list.
+# Loads public.ip_states (US IP -> state) and public.ip_countries (IP -> country), DB-IP Lite, CC BY 4.0,
+# for the admin "Top 5 states" and "Countries · unique visitors" lists.
 # Runs when this file or the script changes, and by hand. Re-run every few months to refresh.
 name: Load IP states
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/load-ip-states.mjs', '.github/workflows/load-ip-states.yml']
+    paths: ['scripts/load-ip-states.mjs', 'scripts/load-ip-countries.mjs', '.github/workflows/load-ip-states.yml']
 jobs:
   load:
     runs-on: ubuntu-latest
@@ -15,5 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/load-ip-states.mjs
+        env:
+          SUPABASE_READ_KEY: ${{ secrets.SUPABASE_READ_KEY }}
+      - run: node scripts/load-ip-countries.mjs
         env:
           SUPABASE_READ_KEY: ${{ secrets.SUPABASE_READ_KEY }}

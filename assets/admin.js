@@ -639,6 +639,7 @@
     ub.appendChild(unote);
     grid.appendChild(ub);
     var uchart = el('div', 'stat-chart');
+    var ucountry = topTable('Countries · unique visitors', []);
     uchart.hidden = true;
     var uhour = el('div', 'stat-chart');
     uhour.hidden = true;
@@ -672,6 +673,9 @@
         ulatest.appendChild(lg);
         ulatest.hidden = false;
       }
+      var cn = null; try { cn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { /* old browser */ }
+      var countryName = function (c) { if (!c) return 'Unknown'; try { return (cn && cn.of(c)) || c; } catch (e) { return c; } };
+      ucountry.replaceWith(topTable('Countries · unique visitors', r.topCountries || [], [function (x) { return countryName(x.country); }, function (x) { return num(x.visitors); }]));
       var states = r.topStates || [];
       if (states.length) {
         ustates.appendChild(topTable('Top 5 states · unique visitors', states, [function (x) { return x.state; }, function (x) { return num(x.visitors); }]));
@@ -725,7 +729,7 @@
     var cols = el('div', 'stat-cols');
     cols.appendChild(topTable('Top pages', d.pages, [function (r) { return r.label || '/'; }, function (r) { return num(r.views); }]));
     cols.appendChild(topTable('Where visitors came from', d.referrers, [function (r) { return r.label; }, function (r) { return num(r.visits); }]));
-    cols.appendChild(topTable('Countries', d.countries, [function (r) { return r.label || 'Unknown'; }, function (r) { return num(r.views); }]));
+    cols.appendChild(ucountry);
     cols.appendChild(topTable('Devices', d.devices, [function (r) { return r.label ? r.label.charAt(0).toUpperCase() + r.label.slice(1) : 'Unknown'; }, function (r) { return num(r.views); }]));
     box.appendChild(cols);
     box.appendChild(el('p', 'muted small', 'From Cloudflare. A visit is someone arriving from another site or typing the address; page views count every page they open. Unique visitors are counted by the site itself, once per person per day (someone who comes back on another day counts again), without cookies; search engines and other robots are left out. Cloudflare samples busy sites, so numbers are close estimates.'));
