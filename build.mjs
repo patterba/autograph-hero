@@ -3118,13 +3118,6 @@ function showsPage(shows) {
     for (const k of new Set([sh.start.slice(0, 7), sh.end.slice(0, 7)])) months.set(k, [...(months.get(k) || []), sh]);
   }
   const keys = [...months.keys()].sort();
-  // Fill gaps so the calendar steps through every month, even one with no shows.
-  if (keys.length) {
-    const all = [];
-    for (let [y, m] = keys[0].split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= keys[keys.length - 1]; m === 12 ? (y++, m = 1) : m++) all.push(`${y}-${String(m).padStart(2, '0')}`);
-    for (const k of all) if (!months.has(k)) months.set(k, []);
-    keys.splice(0, keys.length, ...all);
-  }
   const monthName = (k) => fmt(`${k}-01`, { month: 'long', year: 'numeric' });
   const states = [...new Set(shows.map((sh) => sh.state).filter(Boolean))].sort();
   const trail = [['Home', '/'], ['Show Calendar', '/shows/']];
@@ -3143,7 +3136,6 @@ ${crumbsNav(trail)}
       <button type="button" data-kind-pick="Card Show">Card Shows <span class="muted">${shows.filter((s) => s.kind === 'Card Show').length}</span></button>
     </div>
     <label class="shows-state">State <select data-state-pick><option value="">All states</option>${states.map((st) => `<option value="${esc(st)}">${esc(st)}</option>`).join('')}</select></label>
-    <label class="shows-state">Show <select data-span><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
     <div class="seg" role="group" aria-label="View">
       <button type="button" class="is-on" data-view="cal">Calendar</button>
       <button type="button" data-view="list">List</button>
@@ -3151,7 +3143,7 @@ ${crumbsNav(trail)}
   </div>
   ${keys.length ? `<div class="cal" data-cal>
     <div class="cal-head"><button type="button" class="btn btn-sm" data-cal-prev aria-label="Previous month">‹</button><h2 data-cal-title>${esc(monthName(keys[0]))}</h2><button type="button" class="btn btn-sm" data-cal-next aria-label="Next month">›</button></div>
-    ${keys.map((k, i) => `<div class="cal-month" data-month="${k}" data-title="${esc(monthName(k))}"${i ? ' hidden' : ''}><h3 class="cal-mtitle">${esc(monthName(k))}</h3>${monthGrid(k, months.get(k))}</div>`).join('\n')}
+    ${keys.map((k, i) => `<div class="cal-month" data-month="${k}" data-title="${esc(monthName(k))}"${i ? ' hidden' : ''}>${monthGrid(k, months.get(k))}</div>`).join('\n')}
   </div>` : ''}
   <div class="shows-list" data-list hidden>
     ${keys.filter((k) => months.get(k).some((sh) => sh.start.slice(0, 7) === k)).map((k) => `<div class="shows-month"><div class="section-head"><h2>${esc(monthName(k))}</h2></div><div class="show-grid">${months.get(k).filter((sh) => sh.start.slice(0, 7) === k).map(showCard).join('\n')}</div></div>`).join('\n')}
@@ -3163,12 +3155,11 @@ ${crumbsNav(trail)}
 (function(){var r=document.querySelector('[data-shows]');if(!r)return;var kind='',st='',ms=[].slice.call(r.querySelectorAll('.cal-month')),i=0,t=r.querySelector('[data-cal-title]');
 function apply(){var n=0;r.querySelectorAll('.cal-chip,.show-card').forEach(function(e){var ok=(!kind||e.dataset.kind===kind)&&(!st||e.dataset.state===st);e.hidden=!ok;if(ok&&e.classList.contains('show-card'))n++});
 r.querySelectorAll('.shows-month').forEach(function(m){m.hidden=!m.querySelector('.show-card:not([hidden])')});r.querySelector('[data-shows-none]').hidden=n>0}
-var span=1;function show(j){if(!ms.length)return;i=Math.max(0,Math.min(Math.max(0,ms.length-span),j));var e=Math.min(ms.length,i+span)-1;ms.forEach(function(m,k){m.hidden=k<i||k>e});r.querySelector('[data-cal]').classList.toggle('cal-multi',e>i);t.textContent=e>i?ms[i].dataset.title+' – '+ms[e].dataset.title:ms[i].dataset.title;r.querySelector('[data-cal-prev]').disabled=i===0;r.querySelector('[data-cal-next]').disabled=e>=ms.length-1}
+function show(j){if(!ms.length)return;i=Math.max(0,Math.min(ms.length-1,j));ms.forEach(function(m,k){m.hidden=k!==i});t.textContent=ms[i].dataset.title;r.querySelector('[data-cal-prev]').disabled=i===0;r.querySelector('[data-cal-next]').disabled=i===ms.length-1}
 r.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-kind-pick')){kind=b.dataset.kindPick;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b)});apply()}
 else if(b.hasAttribute('data-view')){var cal=b.dataset.view==='cal';b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b)});var c=r.querySelector('[data-cal]');if(c)c.hidden=!cal;r.querySelector('[data-list]').hidden=cal}
-else if(b.hasAttribute('data-cal-prev'))show(i-span);else if(b.hasAttribute('data-cal-next'))show(i+span)});
-r.querySelector('[data-span]').addEventListener('change',function(e){span=+e.target.value||1;show(i)});
+else if(b.hasAttribute('data-cal-prev'))show(i-1);else if(b.hasAttribute('data-cal-next'))show(i+1)});
 r.querySelector('[data-state-pick]').addEventListener('change',function(e){st=e.target.value;apply()});show(0);if(matchMedia('(max-width:700px)').matches){var lb=r.querySelector('[data-view=list]');if(lb)lb.click()}})();
 </script>`;
   return page({
