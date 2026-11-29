@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { RARE_SIGNERS } from './rare-signers.mjs';
+import { findShows, MIN_GUESTS } from './shows.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'dist');
@@ -103,7 +104,7 @@ const COLUMNS = [
   'event_time_text', 'order_deadline', 'venue', 'city', 'state', 'price_min', 'price_max',
   'prices', 'sport', 'team_city', 'listing_url', 'image_url', 'image_source',
   'image_credit', 'image_license', 'image_page_url', 'status', 'updated_at', 'published_at',
-  'signing_types', 'is_rumor',
+  'signing_types', 'is_rumor', 'source_id',
 ];
 
 // Crawlers that collect pages to train AI models or build datasets (robots.txt tokens; most also
@@ -407,6 +408,7 @@ function shape(row, athletes) {
     : [];
   return {
     id: row.id,
+    sourceId: row.source_id ?? null,
     slug: `${row.id}-${slugify(name) || 'signing'}`,
     name,
     names,
@@ -788,6 +790,7 @@ ${admin ? '' : ADSENSE_SCRIPT}
     <a href="${esc(link('/events/'))}"${pathname === '/events/' ? ' aria-current="page"' : ''}>All Signings</a>
     <a href="${esc(link('/events/?type=public'))}">In Person</a>
     <a href="${esc(link('/events/?type=mail-in'))}">Mail-In</a>
+    <a href="${esc(link('/shows/'))}"${pathname.startsWith('/shows/') ? ' aria-current="page"' : ''}>Shows</a>
     <a href="${esc(link('/contact/?topic=advertise'))}">Advertise<span class="nav-long"> With Us</span></a>
     <a class="nav-login" data-login-link href="${esc(link('/account/'))}"${pathname === '/account/' ? ' aria-current="page"' : ''}>${ICON.user}<span data-login-label>Log In</span></a>
   </nav>
@@ -819,7 +822,7 @@ ${pathname === '/add/' || admin ? '' : `<div class="submit-bar" hidden>
     <p>Autograph Hero is a passion project built by a lifelong autograph and sports card collector. I made it so fans can find every signing, meet &amp; greet and mail-in in one place, and never miss the chance to get something signed by the people they root for. <a href="${esc(link('/about/'))}">Read the story</a> · <a href="${esc(link('/contact/'))}">Contact us</a></p>
   </div>
   <p>Listings are gathered from promoter and shop websites and refreshed every week. Dates, prices and availability can change, so always confirm with the organizer before you order or travel.</p>
-  <p class="small footer-links"><a href="${esc(link('/about/'))}">About</a><a href="${esc(link('/contact/'))}">Contact</a><a href="${esc(link('/faq/'))}">FAQ</a><a href="${esc(link('/articles/'))}">Articles</a><a href="${esc(link('/archive/'))}">Signing Archives</a><a href="${esc(link('/autographs/'))}">Signers A–Z</a><a href="${esc(link('/teams/'))}">Teams A–Z</a><a href="${esc(link('/states/'))}">Signings by State</a><a href="${esc(link('/account/'))}" data-login-link data-login-short><span data-login-label>Log In</span></a><a href="${esc(link('/app/'))}">Get the App</a><a href="${esc(link('/terms/'))}">Terms</a><a href="${esc(link('/privacy/'))}">Privacy</a><a href="${esc(link('/photo-credits/'))}">Photo credits</a></p>
+  <p class="small footer-links"><a href="${esc(link('/about/'))}">About</a><a href="${esc(link('/contact/'))}">Contact</a><a href="${esc(link('/faq/'))}">FAQ</a><a href="${esc(link('/articles/'))}">Articles</a><a href="${esc(link('/shows/'))}">Show Calendar</a><a href="${esc(link('/archive/'))}">Signing Archives</a><a href="${esc(link('/autographs/'))}">Signers A–Z</a><a href="${esc(link('/teams/'))}">Teams A–Z</a><a href="${esc(link('/states/'))}">Signings by State</a><a href="${esc(link('/account/'))}" data-login-link data-login-short><span data-login-label>Log In</span></a><a href="${esc(link('/app/'))}">Get the App</a><a href="${esc(link('/terms/'))}">Terms</a><a href="${esc(link('/privacy/'))}">Privacy</a><a href="${esc(link('/photo-credits/'))}">Photo credits</a></p>
   <p class="mono small">Updated ${esc(longDate(TODAY))}</p>
 </footer>
 ${script ? `<script src="${esc(asset('/assets/site.js'))}" defer></script>` : ''}
@@ -3074,6 +3077,131 @@ ${order.map((k) => `<section class="band band-tight dir-group">
   return page({ title, description, pathname, body, ld: [breadcrumbLd([['Home', '/'], [h1, pathname]])] });
 }
 
+// ---------- Show Calendar: big comic cons and card shows (shows.mjs groups them) ----------
+
+function showDates(sh) {
+  if (sh.start === sh.end) return fmt(sh.start, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const sameMonth = sh.start.slice(0, 7) === sh.end.slice(0, 7);
+  return `${fmt(sh.start, { month: 'short', day: 'numeric' })}–${fmt(sh.end, sameMonth ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}, ${sh.end.slice(0, 4)}`;
+}
+
+function showCard(sh) {
+  const top = sh.guests.slice(0, 4).join(', ');
+  return `<a class="show-card" href="${esc(link(`/shows/${sh.slug}/`))}" data-kind="${esc(sh.kind)}" data-state="${esc(sh.state || '')}">
+  <span class="show-kind kind-${slugify(sh.kind)}">${esc(sh.kind)}</span>
+  <h3>${esc(sh.name)}</h3>
+  <p class="mono">${esc(showDates(sh))}</p>
+  <p class="where">${ICON.pin}<span>${esc([sh.venue?.split(',')[0], sh.place].filter(Boolean).join(' · '))}</span></p>
+  <p class="small muted">${sh.guests.length} guests: ${esc(top)}${sh.guests.length > 4 ? '…' : ''}</p>
+</a>`;
+}
+
+// One month grid; each show is a chip on every day it runs.
+function monthGrid(key, shows) {
+  const [y, m] = key.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells = [];
+  for (let i = 0; i < first.getUTCDay(); i++) cells.push('<div class="cal-day cal-empty"></div>');
+  for (let d = 1; d <= days; d++) {
+    const iso = `${key}-${String(d).padStart(2, '0')}`;
+    const on = shows.filter((sh) => sh.start <= iso && sh.end >= iso);
+    cells.push(`<div class="cal-day${iso === TODAY ? ' cal-today' : ''}${on.length ? ' has-shows' : ''}"><span class="cal-num">${d}</span>${on.map((sh) => `<a class="cal-chip kind-${slugify(sh.kind)}" data-kind="${esc(sh.kind)}" data-state="${esc(sh.state || '')}" href="${esc(link(`/shows/${sh.slug}/`))}" title="${esc(`${sh.name} · ${sh.place}`)}">${esc(sh.name)}<small>${esc(sh.state || '')}</small></a>`).join('')}</div>`);
+  }
+  return `<div class="cal-grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>`;
+}
+
+function showsPage(shows) {
+  const months = new Map();
+  for (const sh of shows) {
+    // A show appears in every month it touches.
+    for (const k of new Set([sh.start.slice(0, 7), sh.end.slice(0, 7)])) months.set(k, [...(months.get(k) || []), sh]);
+  }
+  const keys = [...months.keys()].sort();
+  const monthName = (k) => fmt(`${k}-01`, { month: 'long', year: 'numeric' });
+  const states = [...new Set(shows.map((sh) => sh.state).filter(Boolean))].sort();
+  const trail = [['Home', '/'], ['Show Calendar', '/shows/']];
+  const body = `
+${crumbsNav(trail)}
+<section class="page-head">
+  <div class="eyebrow accent">Comic cons &amp; card shows</div>
+  <h1>Show Calendar</h1>
+  <p class="lede">The big multi-guest shows on our radar — comic cons, fan expos and sports card shows with ${MIN_GUESTS}+ signing guests. Pick a show to see every guest and their autograph prices.</p>
+</section>
+<section class="band band-tight shows-tools" data-shows>
+  <div class="shows-filters">
+    <div class="seg" role="group" aria-label="Show type">
+      <button type="button" class="is-on" data-kind-pick="">All shows <span class="muted">${shows.length}</span></button>
+      <button type="button" data-kind-pick="Comic Con">Comic Cons <span class="muted">${shows.filter((s) => s.kind === 'Comic Con').length}</span></button>
+      <button type="button" data-kind-pick="Card Show">Card Shows <span class="muted">${shows.filter((s) => s.kind === 'Card Show').length}</span></button>
+    </div>
+    <label class="shows-state">State <select data-state-pick><option value="">All states</option>${states.map((st) => `<option value="${esc(st)}">${esc(st)}</option>`).join('')}</select></label>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" class="is-on" data-view="cal">Calendar</button>
+      <button type="button" data-view="list">List</button>
+    </div>
+  </div>
+  ${keys.length ? `<div class="cal" data-cal>
+    <div class="cal-head"><button type="button" class="btn btn-sm" data-cal-prev aria-label="Previous month">‹</button><h2 data-cal-title>${esc(monthName(keys[0]))}</h2><button type="button" class="btn btn-sm" data-cal-next aria-label="Next month">›</button></div>
+    ${keys.map((k, i) => `<div class="cal-month" data-month="${k}" data-title="${esc(monthName(k))}"${i ? ' hidden' : ''}>${monthGrid(k, months.get(k))}</div>`).join('\n')}
+  </div>` : ''}
+  <div class="shows-list" data-list hidden>
+    ${keys.filter((k) => months.get(k).some((sh) => sh.start.slice(0, 7) === k)).map((k) => `<div class="shows-month"><div class="section-head"><h2>${esc(monthName(k))}</h2></div><div class="show-grid">${months.get(k).filter((sh) => sh.start.slice(0, 7) === k).map(showCard).join('\n')}</div></div>`).join('\n')}
+  </div>
+  ${shows.length ? '' : '<p class="empty">No big shows listed right now. Check back soon.</p>'}
+  <p class="empty" data-shows-none hidden>No shows match those filters.</p>
+</section>
+<script>
+(function(){var r=document.querySelector('[data-shows]');if(!r)return;var kind='',st='',ms=[].slice.call(r.querySelectorAll('.cal-month')),i=0,t=r.querySelector('[data-cal-title]');
+function apply(){var n=0;r.querySelectorAll('.cal-chip,.show-card').forEach(function(e){var ok=(!kind||e.dataset.kind===kind)&&(!st||e.dataset.state===st);e.hidden=!ok;if(ok&&e.classList.contains('show-card'))n++});
+r.querySelectorAll('.shows-month').forEach(function(m){m.hidden=!m.querySelector('.show-card:not([hidden])')});r.querySelector('[data-shows-none]').hidden=n>0}
+function show(j){if(!ms.length)return;i=Math.max(0,Math.min(ms.length-1,j));ms.forEach(function(m,k){m.hidden=k!==i});t.textContent=ms[i].dataset.title;r.querySelector('[data-cal-prev]').disabled=i===0;r.querySelector('[data-cal-next]').disabled=i===ms.length-1}
+r.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+if(b.hasAttribute('data-kind-pick')){kind=b.dataset.kindPick;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b)});apply()}
+else if(b.hasAttribute('data-view')){var cal=b.dataset.view==='cal';b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b)});var c=r.querySelector('[data-cal]');if(c)c.hidden=!cal;r.querySelector('[data-list]').hidden=cal}
+else if(b.hasAttribute('data-cal-prev'))show(i-1);else if(b.hasAttribute('data-cal-next'))show(i+1)});
+r.querySelector('[data-state-pick]').addEventListener('change',function(e){st=e.target.value;apply()});show(0);if(matchMedia('(max-width:700px)').matches){var lb=r.querySelector('[data-view=list]');if(lb)lb.click()}})();
+</script>`;
+  return page({
+    title: 'Comic Con & Card Show Calendar',
+    description: `Calendar of ${shows.length} upcoming comic cons, fan expos and sports card shows with autograph guests${shows[0] ? `, including ${shows.slice(0, 3).map((s) => s.name).join(', ')}` : ''}.`,
+    pathname: '/shows/',
+    body,
+    ld: [breadcrumbLd(trail)],
+  });
+}
+
+function showPage(sh) {
+  const trail = [['Home', '/'], ['Show Calendar', '/shows/'], [sh.name, `/shows/${sh.slug}/`]];
+  const body = `
+${crumbsNav(trail)}
+<section class="page-head">
+  <div class="eyebrow accent">${esc(sh.kind)}</div>
+  <h1>${esc(sh.name)}</h1>
+  <p class="lede"><strong>${esc(showDates(sh))}</strong> · ${esc([sh.venue, sh.place].filter(Boolean).join(', '))}</p>
+  <p class="muted">${sh.guests.length} autograph guests listed so far.${sh.url ? ` <a href="${esc(sh.url)}" rel="noopener" target="_blank">Official site ${ICON.arrow}</a>` : ''}</p>
+</section>
+<section class="band band-tight">
+  <div class="section-head"><h2>Signing guests</h2><a class="more" href="${esc(link('/shows/'))}">All shows ${ICON.arrow}</a></div>
+  <div class="grid">${[...sh.signings].sort((a, b) => a.name.localeCompare(b.name)).map(card).join('\n')}</div>
+</section>`;
+  const [streetName] = (sh.venue || '').split(',');
+  return page({
+    title: `${sh.name} Autograph Guests & Prices`,
+    description: `${sh.name} (${showDates(sh)}, ${sh.place}): ${sh.guests.length} autograph guests including ${sh.guests.slice(0, 4).join(', ')}.`,
+    pathname: `/shows/${sh.slug}/`,
+    body,
+    image: sh.photo?.url || null,
+    ld: [breadcrumbLd(trail), {
+      '@context': 'https://schema.org', '@type': 'Event', name: sh.name, startDate: sh.start, endDate: sh.end,
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+      location: { '@type': 'Place', name: streetName || sh.place, address: { '@type': 'PostalAddress', addressLocality: sh.city, addressRegion: sh.state || undefined, addressCountry: 'US' } },
+      performer: sh.guests.slice(0, 20).map((n) => ({ '@type': 'Person', name: n })),
+      url: abs(`/shows/${sh.slug}/`),
+    }],
+  });
+}
+
 // ---------- build ----------
 
 async function put(rel, content) {
@@ -3113,6 +3241,9 @@ async function main() {
   }
   // Past signings keep their pages, so old links and search results still work.
   for (const s of archive) await put(`signing/${s.slug}/index.html`, signingPage(s, list).html);
+  const shows = findShows(list, slugify);
+  await put('shows/index.html', showsPage(shows));
+  for (const sh of shows) await put(`shows/${sh.slug}/index.html`, showPage(sh));
   await put('archive/index.html', archivePage(archive));
   await put('about/index.html', aboutPage());
   await put('contact/index.html', contactPage());
@@ -3181,7 +3312,8 @@ async function main() {
   // (a date that changes every hourly build would teach search engines to ignore it).
   const newest = (...lists) => lists.flat().reduce((m, s) => (s?.updated && (!m || s.updated > m) ? s.updated : m), null);
   const pages = [
-    ['/', newest(list)], ['/events/', newest(list)], ['/archive/', newest(archive)],
+    ['/', newest(list)], ['/events/', newest(list)], ['/shows/', newest(list)],
+    ...shows.map((sh) => [`/shows/${sh.slug}/`, newest(sh.signings)]), ['/archive/', newest(archive)],
     ['/autographs/', newest(list)], ['/teams/', newest(list)], ['/states/', newest(list)],
     ...['/about/', '/contact/', '/faq/', '/articles/', ...articles.map((a) => `/articles/${a.slug}/`), '/add/', '/signup/', '/app/', '/terms/', '/privacy/', '/photo-credits/'].map((p) => [p, null]),
     ...live(hubs.sports).map((sp) => [sportPath(sp.name), newest(sp.list)]),
