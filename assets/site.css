@@ -791,3 +791,6 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
   .cal-chip { font-size: 0; padding: 0; height: 7px; border-radius: 4px; }
   .cal-chip small { display: none; }
 }
+.cal-mtitle { display: none; }
+.cal-multi .cal-mtitle { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; margin: 22px 0 8px; }
+.cal-multi .cal-head h2 { font-size: clamp(18px, 3vw, 26px); }
