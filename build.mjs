@@ -27,7 +27,7 @@ const ADSENSE_SLOTS_ARTICLE = { top: '8907981051', mid: '7594899382', bottom: '2
 // when hidden). Uses the "Home feed photo" display unit until a dedicated "Top leaderboard" unit exists.
 // Off: TOP_AD=off or empty this ID.
 const ADSENSE_SLOT_TOP = (process.env.TOP_AD || '').toLowerCase() === 'off' ? '' : '9482696125';
-const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(i.offsetWidth)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
+const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var d=document.currentScript.parentNode.querySelectorAll('ins');for(var k=0;k<d.length;k++)if(d[k].offsetWidth)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
 const ADS_ON = (process.env.ADS || '').toLowerCase() !== 'off';
