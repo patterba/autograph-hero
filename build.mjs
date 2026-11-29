@@ -67,6 +67,8 @@ const GA_SCRIPT = GA_ID ? `<script async src="https://www.googletagmanager.com/g
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>` : '';
+// Countries blocked in the .htaccess (2-letter codes); edit the default list here. Env BLOCKED_COUNTRIES overrides ('' = none).
+const BLOCKED_COUNTRIES = (process.env.BLOCKED_COUNTRIES ?? 'CN').split(/[\s,]+/).map((c) => c.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c));
 const POLICY_DATE = '2026-11-29';
 // Our own cookie-free unique visitor count (supabase/functions/site-visit). VISIT_COUNT=off turns it off.
 const COUNT_VISITS = process.env.VISIT_COUNT !== 'off';
@@ -3238,6 +3240,14 @@ async function main() {
     `RewriteCond %{HTTP:Signature-Agent} (${AI_SIGNED_AGENTS.map((b) => b.replace(/[.+]/g, '\\$&')).join('|')}) [NC]`,
     'RewriteRule ^ - [F,L]',
     '',
+    ...(BLOCKED_COUNTRIES.length ? [
+      '# Visitors from blocked countries get 403. Cloudflare (in front of the site) sends the visitor\'s',
+      '# country in the CF-IPCountry header. robots.txt stays readable.',
+      `RewriteCond %{REQUEST_URI} !robots\\.txt$`,
+      `RewriteCond %{HTTP:CF-IPCountry} ^(${BLOCKED_COUNTRIES.join('|')})$ [NC]`,
+      'RewriteRule ^ - [F,L]',
+      '',
+    ] : []),
     '# One address: www.autographhero.com forwards to autographhero.com (same page). Bots refused',
     '# above get their 403 first; the bot rules apply to both names either way.',
     'RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]',
