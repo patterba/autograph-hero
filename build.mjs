@@ -562,7 +562,7 @@ function adCard(slot) {
   return `<div class="card card-ad" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
   <div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored content</h3></div>
-  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins');i.style.width=b.clientWidth+'px';i.style.height=b.clientHeight+'px';(adsbygoogle=window.adsbygoogle||[]).push({});})();</script>
+  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}i.style.width=b.clientWidth+'px';i.style.height=b.clientHeight+'px';(adsbygoogle=window.adsbygoogle||[]).push({});}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
 </div>`;
 }
 
