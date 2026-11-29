@@ -436,7 +436,8 @@
   var TIME_STEPS = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
   function bars(list, labelOf, valueOf, title, opts) {
     var time = opts && opts.time;
-    var fmt = time ? dur : num;
+    var pctMode = opts && opts.pct;
+    var fmt = time ? dur : pctMode ? function (v) { return (+v).toFixed(v < 1 ? 2 : 1) + '%'; } : num;
     var high = list.reduce(function (m, x) { return Math.max(m, valueOf(x)); }, 0);
     var step = time ? (TIME_STEPS.filter(function (t) { return Math.max(high, 1) / t <= 6; })[0] || 7200) : niceStep(Math.max(high, 1));
     var max = Math.ceil(Math.max(high, 1) / step) * step;
@@ -450,7 +451,7 @@
     var widest = 1;
     for (var t = 0; t <= max; t += step) {
       var pos = (t / max) * 100 + '%';
-      var txt = time ? dur(t) : axisNum(t, max);
+      var txt = time ? dur(t) : pctMode ? t + '%' : axisNum(t, max);
       var lab = el('span', 'bars-tick', txt);
       lab.style.bottom = pos;
       yaxis.appendChild(lab);
@@ -638,6 +639,13 @@
     unote.hidden = true;
     ub.appendChild(unote);
     grid.appendChild(ub);
+    var sb = el('div', 'stat');
+    var sn = el('span', 'stat-n', '…');
+    var sl = el('span', 'stat-l', 'Sign-up rate');
+    sb.appendChild(sn); sb.appendChild(sl);
+    grid.appendChild(sb);
+    var srate = el('div', 'stat-chart');
+    srate.hidden = true;
     var uchart = el('div', 'stat-chart');
     var ucountry = topTable('Countries · unique visitors', []);
     uchart.hidden = true;
@@ -691,6 +699,32 @@
       }
       var total = list.reduce(function (n, x) { return n + (x.uniques || 0); }, 0);
       un.textContent = num(total);
+      // Sign-up rate: new sign-ups (public.subscribers) / unique visitors, by Pacific day.
+      var sdays = list.filter(function (x) { return !r.since || x.date >= r.since; });
+      var sTotal = sdays.reduce(function (n, x) { return n + (x.signups || 0); }, 0);
+      var vTotal = sdays.reduce(function (n, x) { return n + (x.uniques || 0); }, 0);
+      function pct(s, v) { return v ? (s / v * 100).toFixed(s / v < 0.1 ? 2 : 1) + '%' : '–'; }
+      sn.textContent = pct(sTotal, vTotal);
+      sl.textContent = 'Sign-up rate · ' + num(sTotal) + ' sign-up' + (sTotal === 1 ? '' : 's');
+      if (sdays.length > 1) {
+        srate.appendChild(el('h3', 'stat-sub', 'Sign-up rate by day'));
+        srate.appendChild(bars(sdays, function (x) { return shortDay(x.date); }, function (x) { return x.uniques ? (x.signups || 0) / x.uniques * 100 : 0; }, 'Sign-up rate by day', { pct: true }));
+        var tb = el('table', 'admin-table'), hr = el('tr');
+        ['Day', 'Sign-ups', 'Unique visitors', 'Sign-up rate'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'num' : null, h)); });
+        var th = el('thead'); th.appendChild(hr); tb.appendChild(th);
+        var tbody = el('tbody');
+        sdays.slice().reverse().forEach(function (x) {
+          var tr = el('tr');
+          tr.appendChild(el('td', null, shortDay(x.date)));
+          tr.appendChild(el('td', 'num', num(x.signups)));
+          tr.appendChild(el('td', 'num', num(x.uniques)));
+          tr.appendChild(el('td', 'num', pct(x.signups || 0, x.uniques || 0)));
+          tbody.appendChild(tr);
+        });
+        tb.appendChild(tbody); srate.appendChild(tb);
+        srate.appendChild(el('p', 'muted small', 'Sign-up rate = new sign-ups that day ÷ unique visitors that day (Pacific days). The range total divides all sign-ups by the sum of each day\'s unique visitors.'));
+        srate.hidden = false;
+      }
       var first = list[0];
       if (r.since && first && r.since > first.date) { unote.textContent = 'Counting since ' + shortDay(r.since) + '.'; unote.hidden = false; }
       // Chart from the first day we counted (or the whole range once there's enough history).
@@ -702,7 +736,7 @@
         uchart.appendChild(el('p', 'muted small', 'Returning = this browser had visited on an earlier day. Counted from Nov 11, 2026, so earlier days show everyone as new.'));
         uchart.hidden = false;
       }
-    }).catch(function () { un.textContent = '—'; });
+    }).catch(function () { un.textContent = '—'; sn.textContent = '—'; });
     if (oneDay) {
       stat(grid, d.totals.visits ? (d.totals.views / d.totals.visits).toFixed(1) : '0', 'Pages per visit');
     } else {
@@ -715,6 +749,7 @@
     box.appendChild(ulatest);
     box.appendChild(grid);
     box.appendChild(ustates);
+    box.appendChild(srate);
     if (oneDay && d.byHour && d.byHour.length) {
       var hours = trimHours(d.byHour, range.date);
       box.appendChild(el('h3', 'stat-sub', 'Page views by hour (Pacific)'));
