@@ -34,7 +34,7 @@ const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
 const ADS_ON = (process.env.ADS || '').toLowerCase() !== 'off';
-const ADSENSE_SCRIPT = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
+const ADSENSE_SCRIPT = `<script>ahLate('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}', 1);</script>`;
 
 // The publishable key is safe to ship: the database only lets it read rows
 // whose status is 'published'.
@@ -64,7 +64,11 @@ const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || '').trim();
 // Google tag (Google Analytics, G-7S9BGTPL8C): right after <head> on every public page (not /admin/).
 // The GitHub variable GA_ID overrides it; GA=off builds without it.
 const GA_ID = process.env.GA === 'off' ? '' : (process.env.GA_ID || 'G-7S9BGTPL8C').trim();
-const GA_SCRIPT = GA_ID ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${GA_ID}"></script>
+// Google's scripts (Analytics + AdSense) load late: on the visitor's first scroll/tap/key, or 3 s after
+// the page has loaded, whichever comes first, so they don't hold up the first paint on phones.
+// Ad pushes made before then wait in the adsbygoogle queue. `ahLate(src, attrs)` queues one script.
+const LATE_LOADER = `<script>(function(){var q=[],done=0;window.ahLate=function(src,co){q.push([src,co]);if(done)go()};function go(){done=1;q.splice(0).forEach(function(x){var e=document.createElement('script');e.async=true;e.src=x[0];if(x[1])e.crossOrigin='anonymous';document.head.appendChild(e)});}function start(){if(done)return;['scroll','pointerdown','keydown','touchstart'].forEach(function(t){removeEventListener(t,start,{passive:true})});go();}['scroll','pointerdown','keydown','touchstart'].forEach(function(t){addEventListener(t,start,{passive:true,once:true})});addEventListener('load',function(){setTimeout(start,3000)});})();</script>`;
+const GA_SCRIPT = GA_ID ? `<script>ahLate('https://www.googletagmanager.com/gtm.js?id=${GA_ID}');</script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -568,7 +572,7 @@ function adCard(slot) {
   return `<div class="card card-ad" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
   <div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored content</h3></div>
-  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))s.parentNode.hidden=true;},10000);}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
+  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))s.parentNode.hidden=true;},15000);}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
 </div>`;
 }
 
@@ -757,7 +761,7 @@ function page({ title, description, pathname, body, script = false, forms = fals
   return `<!doctype html>
 <html lang="en" data-base="${esc(BASE)}">
 <head>
-${admin ? '' : GA_SCRIPT}
+${admin ? '' : LATE_LOADER + GA_SCRIPT}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
