@@ -957,7 +957,7 @@ ${moreCard(list.length, list.length - soon.length)}</div>` : '<p class="empty">N
   </div>
   <div data-home-pane="mine" hidden>
     <ul class="feed-favs" aria-label="Your favorites" data-my-favs></ul>
-    <div class="grid grid-feed" data-my-feed>${favoriteCards(list)}</div>
+    <div class="grid grid-feed" data-my-feed data-src="${esc(link('/feed-cards.html'))}"></div>
     <div class="empty" data-my-empty hidden>
       <p><strong>None of your favorites have an upcoming signing yet.</strong> We'll email you when one does. Want to follow more teams, players or people?</p>
       <a class="btn btn-accent" href="${esc(link('/account/'))}">Edit your favorites</a>
@@ -3239,6 +3239,9 @@ async function main() {
   await pickEbayWords(all);
   rememberLastSigned(archive);
   await put('index.html', homePage(list));
+  // The home page's "My favorites" cards, fetched by assets/myfeed.js only for logged-in members
+  // (inlined they made the home page ~1 MB).
+  await put('feed-cards.html', favoriteCards(list));
   await put('events/index.html', eventsPage(list));
   for (const s of list) {
     const { html, ics } = signingPage(s, list);
@@ -3404,6 +3407,14 @@ async function main() {
     '    Header set Cache-Control "no-cache, no-store, must-revalidate"',
     '    Header set X-Endurance-Cache-Level "0"',
     '  </Files>',
+    '  <Files "feed-cards.html">',
+    '    Header set X-Robots-Tag "noindex"',
+    '  </Files>',
+    '</IfModule>',
+    '<IfModule mod_deflate.c>',
+    '  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/manifest+json text/plain application/xml',
+    '</IfModule>',
+    '<IfModule mod_headers.c>',
     '  # Fingerprinted CSS/JS (?v=hash) can be kept a year; images and fonts a week.',
     '  <FilesMatch "\\.(css|js)$">',
     '    Header set Cache-Control "public, max-age=31536000, immutable"',

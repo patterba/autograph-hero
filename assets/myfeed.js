@@ -10,7 +10,8 @@
   var API = toggle.getAttribute('data-supabase');
   var KEY = toggle.getAttribute('data-key');
   var MAX_AGE = 72 * 3600; // logins last 72 hours (account.js)
-  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-my-feed] .card'));
+  var feedEl = document.querySelector('[data-my-feed]');
+  var cards = [];
   var countEl = document.querySelector('[data-my-count]');
   var favsEl = document.querySelector('[data-my-favs]');
   var emptyEl = document.querySelector('[data-my-empty]');
@@ -66,7 +67,7 @@
     countEl.textContent = shown
       ? shown + (shown === 1 ? ' upcoming signing' : ' upcoming signings') + ' for your favorites, soonest first.'
       : 'Signings for your favorites show here.';
-    emptyEl.hidden = shown !== 0;
+    emptyEl.hidden = shown !== 0 || !cards.length;
     favsEl.textContent = '';
     favorites.forEach(function (f) {
       var li = document.createElement('li');
@@ -93,6 +94,13 @@
 
   render();
   toggle.hidden = false;
+  // The cards live in a separate file so the home page stays small for everyone else.
+  fetch(feedEl.getAttribute('data-src')).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+    if (!html) return;
+    feedEl.innerHTML = html;
+    cards = Array.prototype.slice.call(feedEl.querySelectorAll('.card'));
+    render();
+  }).catch(function () { /* offline */ });
   show(read('ah-home-view') === 'mine' ? 'mine' : 'all');
 
   // Check the favorites against the account (they may have changed on another device).
