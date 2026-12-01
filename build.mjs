@@ -563,12 +563,12 @@ function card(s) {
 
 // A card-sized ad that sits among the signings, labelled Sponsored.
 function adCard(slot) {
-  // The ad fills the photo-sized box at the top (exact pixel size set just before the ad is requested,
-  // so Google serves an ad that fits); the text area below reads "Sponsored content".
+  // The ad sits in the photo-sized box at the top, at the biggest standard size that fits (336x280,
+  // 300x250, 250x250, 200x200; odd exact box sizes got no ads). If nothing loads in 10 s the card hides; the text area below reads "Sponsored content".
   return `<div class="card card-ad" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
   <div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored content</h3></div>
-  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}i.style.width=b.clientWidth+'px';i.style.height=b.clientHeight+'px';(adsbygoogle=window.adsbygoogle||[]).push({});}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
+  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))s.parentNode.hidden=true;},10000);}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
 </div>`;
 }
 
