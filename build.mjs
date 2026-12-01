@@ -28,7 +28,7 @@ const ADSENSE_SLOTS_ARTICLE = { top: '8907981051', mid: '7594899382', bottom: '2
 // when hidden). Uses the "Home feed photo" display unit until a dedicated "Top leaderboard" unit exists.
 // Off: TOP_AD=off or empty this ID.
 const ADSENSE_SLOT_TOP = (process.env.TOP_AD || '').toLowerCase() === 'off' ? '' : '9482696125';
-const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var d=document.currentScript.parentNode.querySelectorAll('ins');for(var k=0;k<d.length;k++)if(d[k].offsetWidth)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
+const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var w=matchMedia('(min-width:760px)').matches;(adsbygoogle=window.adsbygoogle||[]).push({element:document.currentScript.parentNode.querySelector(w?'.top-ad-desk':'.top-ad-mob')});})();</script></div>` : '';
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
 const ADS_ON = (process.env.ADS || '').toLowerCase() !== 'off';
@@ -507,7 +507,7 @@ function photo(s, cls = '', id = '') {
   const tile = `<div class="photo-tile" aria-hidden="true"><span class="photo-tile-role"><span class="slash">/</span>${esc(profession(s))}</span><span class="photo-tile-name">${esc(s.name)}</span></div>`;
   // The whole photo is shown (nothing cropped off), over a blurred copy of itself that fills the box.
   const img = s.photo
-    ? `<img class="photo-bg" src="${esc(s.photo.url)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><img${id ? ` id="${id}"` : ''} src="${esc(s.photo.url)}"${s.photoFallback ? ` data-fallback="${esc(s.photoFallback.url)}"` : ''} alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('has-img')" onerror="ahPhoto(this)">`
+    ? `<img class="photo-bg" src="${esc(resized(s.photo.url, 64))}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><img${id ? ` id="${id}"` : ''} src="${esc(resized(s.photo.url, id ? 900 : 600))}" data-orig="${esc(s.photo.url)}"${s.photoFallback ? ` data-fallback="${esc(s.photoFallback.url)}"` : ''} alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('has-img')" onerror="ahPhoto(this)">`
     : '';
   return `<div class="photo ${cls}">${tile}${img}</div>`;
 }
@@ -519,7 +519,11 @@ function creditLine(p, id, hidden = false) {
 }
 
 // Runs when a photo fails to load: switch to the backup photo (and its credit), or hide it.
-const PHOTO_SCRIPT = `<script>function ahPhoto(i){var f=i.getAttribute('data-fallback'),m=i.id==='main-photo',a=document.getElementById('credit-main'),b=document.getElementById('credit-fb'),g=i.parentNode&&i.parentNode.querySelector('.photo-bg');i.removeAttribute('data-fallback');if(f){i.onerror=function(){i.remove();if(g)g.remove();if(m&&b)b.hidden=true};i.src=f;if(g){g.onerror=function(){g.remove()};g.src=f}if(m){if(a)a.hidden=true;if(b)b.hidden=false}}else{i.remove();if(g)g.remove();if(m&&a)a.hidden=true}}</script>`;
+// Photos are shrunk by the free resizer wsrv.nl (promoter photos are often 1–3 MB); if it fails,
+// the browser loads the original. The blurred backdrop only needs a tiny copy.
+const RESIZE_ON = process.env.RESIZE !== 'off';
+const resized = (url, w) => RESIZE_ON && /^https?:\/\//i.test(url) ? `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${w}&we&output=webp&q=78` : url;
+const PHOTO_SCRIPT = `<script>function ahPhoto(i){var o=i.getAttribute('data-orig');if(o&&i.src!==o){i.removeAttribute('data-orig');i.src=o;var q=i.parentNode&&i.parentNode.querySelector('.photo-bg');if(q)q.src=o;return}var f=i.getAttribute('data-fallback'),m=i.id==='main-photo',a=document.getElementById('credit-main'),b=document.getElementById('credit-fb'),g=i.parentNode&&i.parentNode.querySelector('.photo-bg');i.removeAttribute('data-fallback');if(f){i.onerror=function(){i.remove();if(g)g.remove();if(m&&b)b.hidden=true};i.src=f;if(g){g.onerror=function(){g.remove()};g.src=f}if(m){if(a)a.hidden=true;if(b)b.hidden=false}}else{i.remove();if(g)g.remove();if(m&&a)a.hidden=true}}</script>`;
 
 function whereLine(s) {
   if (s.mailOnly) return `Mail-in${s.source ? ` · ${s.source}` : ''}`;
@@ -772,7 +776,9 @@ ${image ? '' : '<meta property="og:image:width" content="1200">\n<meta property=
 ${hidden ? '' : ld.filter(Boolean).map(jsonLd).join('\n')}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="${esc(asset('/assets/site.css'))}">
 <link rel="icon" type="image/svg+xml" href="${esc(asset('/assets/logo.svg'))}">
 ${admin ? '' : appHead()}
@@ -1424,7 +1430,7 @@ function signingEbay(s) {
   const topWords = topPick && (topPick.words || topPick), boxWords = boxPick && (boxPick.words || boxPick);
   const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide">${frame(ebaySrc(cpid, '900x220', topWords, topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league]), 900, 220, `${name} autographs on eBay`, false)}</div>${fit('.ebay-wide', 900, 220)}</div>`;
   const ebayBox = !boxWords ? '' : `<div class="sig-ad"><div class="sig-ad-box">${frame(ebaySrc(cpid, '300x250', boxWords, athlete && !boxPick.nocat ? EBAY_SPORTS_CARDS_CAT : null), 300, 250, `${name} on eBay`)}</div></div>`;
-  const adsense = ADS_ON && ADSENSE_SLOT_HOME ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:236px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(i.offsetWidth)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
+  const adsense = ADS_ON && ADSENSE_SLOT_HOME ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:236px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
   return { top, under: ebayBox || adsense ? `<div class="sig-ads">${ebayBox}${adsense}</div>` : '' };
 }
 
@@ -3397,6 +3403,16 @@ async function main() {
     '  <Files "sw.js">',
     '    Header set Cache-Control "no-cache, no-store, must-revalidate"',
     '    Header set X-Endurance-Cache-Level "0"',
+    '  </Files>',
+    '  # Fingerprinted CSS/JS (?v=hash) can be kept a year; images and fonts a week.',
+    '  <FilesMatch "\\.(css|js)$">',
+    '    Header set Cache-Control "public, max-age=31536000, immutable"',
+    '  </FilesMatch>',
+    '  <FilesMatch "\\.(png|jpg|jpeg|webp|svg|ico|woff2?)$">',
+    '    Header set Cache-Control "public, max-age=604800"',
+    '  </FilesMatch>',
+    '  <Files "sw.js">',
+    '    Header set Cache-Control "no-cache, no-store, must-revalidate"',
     '  </Files>',
     '</IfModule>',
     '',
