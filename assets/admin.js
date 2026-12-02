@@ -672,6 +672,11 @@
         ulatest.appendChild(el('h3', 'stat-sub', (last.date === laToday() ? 'Today so far' : shortDay(last.date))));
         var lg = el('div', 'stats');
         stat(lg, num(lu), 'Unique visitors');
+        if (last.date === laToday() && lu) {
+          var fc = el('span', 'stat-note', 'Forecast: …');
+          lg.lastChild.appendChild(fc);
+          forecastToday(lu, r.byHour || [], fc);
+        }
         stat(lg, num(lu - lr), 'New' + (lu ? ' · ' + Math.round(((lu - lr) / lu) * 100) + '%' : ''));
         stat(lg, num(lr), 'Returning' + (lu ? ' · ' + Math.round((lr / lu) * 100) + '%' : ''));
         if (oneDay && r.byHour && r.byHour.length) {
@@ -773,6 +778,31 @@
   }
 
   // Today: stop the hourly charts at the current hour.
+  // Forecast today's unique visitors from yesterday's hourly pattern: by this time yesterday
+  // the site had seen X% of its day, so today's count so far ÷ X% ≈ today's total.
+  function forecastToday(soFar, todayHours, out) {
+    var now = new Date();
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now);
+    var h = 0, m = 0;
+    parts.forEach(function (p) { if (p.type === 'hour') h = Number(p.value); if (p.type === 'minute') m = Number(p.value); });
+    var y = addDays(laToday(), -1);
+    rpc('admin_unique_visitors', { p_from: y, p_to: y }).then(function (yr) {
+      var hours = yr.byHour || [], days = yr.byDay || [];
+      var yTotal = days.length ? (days[days.length - 1].uniques || 0) : 0;
+      var all = 0, done = 0;
+      hours.forEach(function (x) {
+        var u = x.uniques || 0;
+        all += u;
+        if (x.hour < h) done += u;
+        else if (x.hour === h) done += u * (m / 60); // part of the current hour
+      });
+      if (!yTotal || !all || !done) { out.textContent = 'Forecast: not enough data from yesterday'; return; }
+      var share = Math.min(1, done / all);
+      var est = Math.max(soFar, Math.round(soFar / share));
+      out.textContent = 'Forecast: ~' + num(est) + ' today · yesterday ' + num(yTotal) + ' (' + Math.round(share * 100) + '% of its day by now)';
+    }).catch(function () { out.textContent = 'Forecast unavailable'; });
+  }
+
   function trimHours(list, date) {
     if (date !== laToday()) return list;
     var h = Number(new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
