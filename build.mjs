@@ -2967,6 +2967,8 @@ function teamPage(t) {
   const people = [...t.signers].sort(byName);
   const lg = LEAGUES.find((x) => x.key === t.league);
   return hubPage({
+    // Every team page is indexed, even with no signings yet (evergreen "<Team> autograph signings" pages).
+    indexed: true,
     pathname: teamPath(t.slug),
     trail: lg
       ? [['Home', '/'], ['Sports', categoryPath('Sports')], [lg.name, leaguePath(lg)], [t.name, teamPath(t.slug)]]
@@ -3335,7 +3337,7 @@ async function main() {
     ...LEAGUES.map((lg) => [leaguePath(lg), newest(leagueList(lg, hubs))]),
     ...CATEGORIES.map((c) => list.filter((s) => s.category === c)).filter((l) => l.length).map((l) => [categoryPath(l[0].category), newest(l)]),
     ...[...hubs.signers.values()].filter((h) => h.list.length || h.past.length || RARE_BY_SLUG.has(h.slug)).map((h) => [signerPath(h.slug), newest(h.list, h.past)]),
-    ...live(hubs.teams).map((t) => [teamPath(t.slug), newest(t.list, t.past)]),
+    ...[...hubs.teams.values()].map((t) => [teamPath(t.slug), newest(t.list, t.past)]),
     ...[...hubs.teams.values()].filter((t) => t.past.length).map((t) => [teamArchivePath(t.slug), newest(t.past)]),
     ...live(hubs.states).map((st) => [statePath(st.code), newest(st.list, st.past)]),
     ...list.map((s) => [`/signing/${s.slug}/`, s.updated]),
