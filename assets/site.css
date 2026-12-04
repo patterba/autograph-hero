@@ -751,7 +751,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .top-ad .adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 .top-ad:has(.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 .top-ad-mob { display: none !important; }
-.feed-ad { padding: 24px 0 0; }
+.top-ad.feed-ad { padding: clamp(40px, 5.5vw, 80px) 0 0; } /* same as .band's bottom padding, so the banner sits centered between the cards and the line */
 @media (max-width: 759px) {
   .top-ad { min-height: 50px; padding-top: 10px; }
   .top-ad-desk { display: none !important; }
