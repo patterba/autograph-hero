@@ -751,6 +751,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .top-ad .adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 .top-ad:has(.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 .top-ad-mob { display: none !important; }
+.feed-ad { padding: 24px 0 0; }
 @media (max-width: 759px) {
   .top-ad { min-height: 50px; padding-top: 10px; }
   .top-ad-desk { display: none !important; }

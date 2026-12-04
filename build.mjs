@@ -30,6 +30,8 @@ const ADSENSE_SLOTS_ARTICLE = { top: '8907981051', mid: '7594899382', bottom: '2
 // when hidden). Uses the "Home feed photo" display unit until a dedicated "Top leaderboard" unit exists.
 // Off: TOP_AD=off or empty this ID.
 const ADSENSE_SLOT_TOP = (process.env.TOP_AD || '').toLowerCase() === 'off' ? '' : '9482696125';
+// Home page: 728x90 banner after the "Coming up" grid (320x50 on phones), replaced the in-feed card 2026-12-04.
+const feedBanner = () => ADS_ON && ADSENSE_SLOT_HOME_FEED ? `<div class="top-ad feed-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><script>(function(){var w=matchMedia('(min-width:760px)').matches;(adsbygoogle=window.adsbygoogle||[]).push({element:document.currentScript.parentNode.querySelector(w?'.top-ad-desk':'.top-ad-mob')});})();</script></div>` : '';
 const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var w=matchMedia('(min-width:760px)').matches;(adsbygoogle=window.adsbygoogle||[]).push({element:document.currentScript.parentNode.querySelector(w?'.top-ad-desk':'.top-ad-mob')});})();</script></div>` : '';
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
@@ -958,8 +960,8 @@ function homePage(list) {
     </div>
   </div>
   <div data-home-pane="all">
-  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => (ADS_ON && ADSENSE_SLOT_HOME && i === 7 ? adCard(ADSENSE_SLOT_HOME_FEED) : '') + card(s)).join('\n')}
-${moreCard(list.length, list.length - soon.length)}</div>` : '<p class="empty">No upcoming signings are listed right now. Check back after the next weekly update.</p>'}
+  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => card(s)).join('\n')}
+${moreCard(list.length, list.length - soon.length)}</div>${feedBanner()}` : '<p class="empty">No upcoming signings are listed right now. Check back after the next weekly update.</p>'}
   </div>
   <div data-home-pane="mine" hidden>
     <ul class="feed-favs" aria-label="Your favorites" data-my-favs></ul>
