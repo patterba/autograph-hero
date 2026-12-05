@@ -677,8 +677,12 @@
           lg.lastChild.appendChild(fc);
           forecastToday(lu, r.byHour || [], fc);
         }
-        stat(lg, num(lu - lr), 'New' + (lu ? ' · ' + Math.round(((lu - lr) / lu) * 100) + '%' : ''));
-        stat(lg, num(lr), 'Returning' + (lu ? ' · ' + Math.round((lr / lu) * 100) + '%' : ''));
+        stat(lg, num(lu - lr) + ' / ' + num(lr), 'New / Returning' + (lu ? ' · ' + Math.round(((lu - lr) / lu) * 100) + '% / ' + Math.round((lr / lu) * 100) + '%' : ''));
+        // Page views per unique visitor for the same day (Cloudflare views ÷ our unique count).
+        var dv = null;
+        (d.byDay || []).forEach(function (x) { if (x.date === last.date) dv = x.views; });
+        if (dv == null && oneDay) dv = d.totals.views;
+        if (dv != null) stat(lg, num(dv) + ' / ' + num(lu), 'Page views / unique visitors' + (lu ? ' · ' + (dv / lu).toFixed(1) + ' per visitor' : ''));
         if (oneDay && r.byHour && r.byHour.length) {
           var pk = r.byHour.reduce(function (m, x) { return (x.uniques || 0) > (m.uniques || 0) ? x : m; }, r.byHour[0]);
           if (pk.uniques) stat(lg, hourLabel(pk.hour), 'Busiest hour · ' + num(pk.uniques));
