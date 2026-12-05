@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-3317@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Sammy Sosa autograph signing
+DESCRIPTION:Time: 11:45 AM\nDetails: https://www.tristarproductions.com/schedule.html#houston-sammy-sosa\nConfirm details with the organizer before you go.
+LOCATION:Reliant Arena\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sammy Sosa autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

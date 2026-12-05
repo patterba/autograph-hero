@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7527@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:Glexis Novoa & Kaira Cabañas autograph signing
+DESCRIPTION:Time: 6:00pm\nDetails: https://shop.booksandbooks.com/event/2026-12-12/art-histories-vol-1-glexis-novoa-kaira-cabanas-conversation-gary-calcagno\nConfirm details with the organizer before you go.
+LOCATION:Books & Books Coral Gables\, 265 Aragon Ave\, Coral Gables\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Glexis Novoa & Kaira Cabañas autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

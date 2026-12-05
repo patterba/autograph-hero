@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6603@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:Neal Shusterman autograph signing
+DESCRIPTION:Time: 6:30 PM\nDetails: https://parnassusbooks.net/event/nealshusterman\nConfirm details with the organizer before you go.
+LOCATION:Parnassus Books\, 3900 Hillsboro Pike\, Suite 14\, Nashville\, TN
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Neal Shusterman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7524@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:Gail Simmons autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://shop.booksandbooks.com/event/2026-12-08/chefs-table-hub-miami-gail-simmons-guesting\nConfirm details with the organizer before you go.
+LOCATION:The Hub Miami\, 5950 N. Kendall Drive\, Pinecrest\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Gail Simmons autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

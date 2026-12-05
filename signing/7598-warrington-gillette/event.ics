@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7598@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+SUMMARY:Warrington Gillette autograph signing
+DESCRIPTION:Details: https://www.pensacon.com/guest/warrington-gillette/\nConfirm details with the organizer before you go.
+LOCATION:Pensacola\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Warrington Gillette autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7597@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Miguel Rojas autograph signing
+DESCRIPTION:Time: 11:30 am – 1:00 pm\nDetails: https://legendsattic.com/event/miguel-rojas-autograph-signing/\nConfirm details with the organizer before you go.
+LOCATION:Legends' Attic\, 619 W Foothill Blvd\, Claremont\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Miguel Rojas autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

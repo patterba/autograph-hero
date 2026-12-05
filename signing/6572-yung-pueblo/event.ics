@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6572@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:Yung Pueblo autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://www.harvard.com/event/pueblo26\nConfirm details with the organizer before you go.
+LOCATION:First Parish Church\, 1446 Massachusetts Ave.\, Cambridge\, MA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Yung Pueblo autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

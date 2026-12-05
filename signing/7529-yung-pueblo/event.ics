@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7529@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Yung Pueblo autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://shop.booksandbooks.com/event/2026-12-15/journey-evening-yung-pueblo-conversation-case-kenny\nConfirm details with the organizer before you go.
+LOCATION:The Coral Gables Congregational Church\, 3010 De Soto Blvd.\, Coral Gables\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Yung Pueblo autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

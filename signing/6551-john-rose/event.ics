@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6551@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270612
+SUMMARY:John Rose autograph signing
+DESCRIPTION:Details: https://www.heroesonline.com/heroescon/featured-guests/#john-rose\nConfirm details with the organizer before you go.
+LOCATION:Charlotte Convention Center\, 501 S. College St.\, Charlotte\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: John Rose autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

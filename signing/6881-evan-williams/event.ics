@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6881@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Evan Williams autograph signing
+DESCRIPTION:Order deadline: Saturday\, December 12\, 2026\nDetails: https://www.wscsportswi.com/P/12844/EvanWilliamsPrivateAutographSigning\nConfirm details with the organizer before you go.
+LOCATION:WSC Sports\, 2120 E Moreland Blvd\, Suite O-5\, Waukesha\, WI
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Evan Williams autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

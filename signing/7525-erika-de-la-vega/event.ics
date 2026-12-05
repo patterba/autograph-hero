@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7525@autographhero.com
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:Erika de la Vega autograph signing
+DESCRIPTION:Time: 7:30pm\nDetails: https://shop.booksandbooks.com/event/2026-12-08/un-encuentro-con-erika-de-la-vega-en-conversacion-con-luz-maria-doria\nConfirm details with the organizer before you go.
+LOCATION:The Coral Gables Congregational Church\, 3010 De Soto Blvd.\, Coral Gables\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Erika de la Vega autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
