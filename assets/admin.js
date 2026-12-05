@@ -803,7 +803,7 @@
         var dv = null;
         (d.byDay || []).forEach(function (x) { if (x.date === last.date) dv = x.views; });
         if (dv == null && oneDay) dv = d.totals.views;
-        if (dv != null) stat(lg, num(dv) + ' / ' + num(lu), 'Page views / unique visitors' + (lu ? ' · ' + (dv / lu).toFixed(1) + ' per visitor' : ''));
+        if (dv != null && lu) stat(lg, (dv / lu).toFixed(1), 'Pages per visitor · ' + num(dv) + ' page views / ' + num(lu) + ' unique visitors');
         if (oneDay && r.byHour && r.byHour.length) {
           var pk = r.byHour.reduce(function (m, x) { return (x.uniques || 0) > (m.uniques || 0) ? x : m; }, r.byHour[0]);
           if (pk.uniques) stat(lg, hourLabel(pk.hour), 'Busiest hour · ' + num(pk.uniques));
