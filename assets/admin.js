@@ -135,6 +135,9 @@
     t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
   });
   var currentTab = 'pending';
+  // Back from Google's AdSense sign-in: open the Analytics tab and say how it went.
+  var adsenseReturn = (location.search.match(/[?&]adsense=(\w+)/) || [])[1] || '';
+  if (adsenseReturn) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   function selectTab(name) {
     currentTab = name;
     Array.prototype.forEach.call(tabs, function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); });
@@ -155,7 +158,8 @@
       renderFans(q.fans || [], q.tally || []);
       showView('panel');
       status(panelStatus, message || '', message ? 'is-success' : '');
-      if (currentTab === 'analytics') loadAnalytics(); else analyticsLoaded = false;
+      if (adsenseReturn && currentTab !== 'analytics') { analyticsLoaded = false; selectTab('analytics'); }
+      else if (currentTab === 'analytics') loadAnalytics(); else analyticsLoaded = false;
     }).catch(function (e) {
       if (e.expired) loggedOut(e.message);
       else { showView('panel'); status(panelStatus, e.message, 'is-error'); }
@@ -385,6 +389,8 @@
   // ---- analytics: our own numbers (admin_stats) plus visitors from Cloudflare (admin-analytics function)
   var ANALYTICS = root.getAttribute('data-analytics');
   var analyticsLoaded = false;
+  var ADSENSE = ANALYTICS ? ANALYTICS.replace(/admin-analytics$/, 'admin-adsense') : '';
+  var adsBox;
   // The range every visitor number on the tab uses: { days: 7 | 30 }, one Pacific day { date: 'YYYY-MM-DD' },
   // or a start and end day { from, to } (Pacific, inclusive, up to 31 days in the last 90).
   var range = { days: 30 };
@@ -523,6 +529,8 @@
     var site = el('section', 'stat-section');
     pane.appendChild(rangeBox);
     pane.appendChild(visitorBox);
+    adsBox = el('section', 'stat-section');
+    pane.appendChild(adsBox);
     pane.appendChild(sessionBox);
     pane.appendChild(site);
     site.appendChild(el('p', 'muted', 'Loading…'));
@@ -588,7 +596,102 @@
     sessionBox.textContent = '';
     sessionBox.appendChild(el('p', 'muted', 'Loading sessions…'));
     loadVisitors(visitorBox);
+    adsBox.textContent = '';
+    adsBox.appendChild(el('p', 'muted', 'Loading ad revenue…'));
+    loadAds(adsBox);
     loadSessions(sessionBox);
+  }
+
+  // ---- AdSense revenue (edge function admin-adsense; OAuth client + refresh token in Vault)
+  function adsense(body) {
+    return token().then(function (t) {
+      return fetch(ADSENSE, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 || r.status === 403) { var e = new Error('Your login has expired. Please log in again.'); e.expired = true; throw e; }
+        if (!r.ok || j.error) throw new Error(j.error || 'Could not reach AdSense.');
+        return j;
+      });
+    });
+  }
+  function rangeDays() {
+    var today = laToday();
+    if (range.from) return [range.from, range.to];
+    if (range.date) return [range.date, range.date];
+    return [addDays(today, -(range.days - 1)), today];
+  }
+  function loadAds(box) {
+    var rd = rangeDays();
+    adsense({ action: 'report', from: rd[0], to: rd[1] }).then(function (d) { renderAds(box, d); }).catch(function (e) {
+      if (e.expired) { loggedOut(e.message); return; }
+      box.textContent = '';
+      box.appendChild(el('h2', 'admin-h2', 'Ad revenue'));
+      box.appendChild(el('p', 'f-status is-error', e.message));
+      box.appendChild(adsenseForm(false));
+    });
+  }
+  function renderAds(box, d) {
+    box.textContent = '';
+    var oneDay = !!range.date;
+    box.appendChild(el('h2', 'admin-h2', 'Ad revenue · ' + (oneDay ? (range.date === laToday() ? 'Today' : shortDay(range.date)) : range.from ? rangeText() : 'Last ' + range.days + ' days')));
+    var msg = { connected: ['AdSense is connected.', 'is-success'], declined: ['Google sign-in was cancelled.', 'is-error'], expired: ['That sign-in took too long or was already used. Try Connect again.', 'is-error'], failed: ['Google did not hand back access. Try Connect again (and allow access).', 'is-error'] }[adsenseReturn];
+    if (msg) { box.appendChild(el('p', 'f-status ' + msg[1], msg[0])); adsenseReturn = ''; }
+    if (!d.connected) { box.appendChild(adsenseForm(false)); return; }
+    var cur = d.currency || 'USD';
+    function money(v) { return Number(v || 0).toLocaleString('en-US', { style: 'currency', currency: cur }); }
+    var t = d.totals || {};
+    var grid = el('div', 'stats');
+    stat(grid, money(t.ESTIMATED_EARNINGS), 'Estimated earnings');
+    stat(grid, money(t.PAGE_VIEWS_RPM), 'Page RPM · per 1,000 page views');
+    stat(grid, num(t.IMPRESSIONS), 'Ad impressions');
+    stat(grid, num(t.CLICKS), 'Clicks · ' + ((t.IMPRESSIONS_CTR || 0) * 100).toFixed(2) + '% CTR');
+    box.appendChild(grid);
+    // Earnings per unique visitor, once the visitor count for the same range is in.
+    var per = el('p', 'muted small');
+    box.appendChild(per);
+    var rd = rangeDays();
+    rpc('admin_unique_visitors', { p_from: rd[0], p_to: rd[1] }).then(function (r) {
+      var u = (r.byDay || []).reduce(function (a, x) { return a + (x.uniques || 0); }, 0);
+      if (u) per.textContent = money((t.ESTIMATED_EARNINGS || 0) / u) + ' per unique visitor (' + num(u) + ' visitors) · ' + money((t.ESTIMATED_EARNINGS || 0) * 1000 / u) + ' per 1,000 visitors';
+    }).catch(function () {});
+    var cols = el('div', 'stat-cols');
+    if (!oneDay) cols.appendChild(topTable('Earnings by day', (d.byDay || []).slice().reverse(), [function (r) { return shortDay(r.DATE); }, function (r) { return money(r.ESTIMATED_EARNINGS) + ' · ' + num(r.IMPRESSIONS) + ' imp.'; }]));
+    cols.appendChild(topTable('Earnings by ad unit', d.byUnit || [], [function (r) { return r.AD_UNIT_NAME || '(no unit)'; }, function (r) { return money(r.ESTIMATED_EARNINGS) + ' · RPM ' + money(r.PAGE_VIEWS_RPM); }]));
+    box.appendChild(cols);
+    box.appendChild(el('p', 'muted small', 'From AdSense (estimated; today\'s numbers lag a few hours and final amounts settle after the month closes). Days follow your AdSense account\'s time zone.'));
+    box.appendChild(adsenseForm(true));
+  }
+  function adsenseForm(connected) {
+    var wrap = el('div', 'stat-connect');
+    if (connected) {
+      var b = el('button', 'btn btn-ghost btn-sm', 'Disconnect AdSense');
+      b.type = 'button';
+      b.addEventListener('click', function () { adsense({ action: 'disconnect' }).then(function () { loadAds(adsBox); }); });
+      wrap.appendChild(b);
+      return wrap;
+    }
+    var f = el('form', 'f-form');
+    f.appendChild(el('p', 'f-hint', 'Connect AdSense: paste the OAuth Client ID and Client secret from Google Cloud Console (redirect URI ' + ADSENSE + '), then sign in with the Google account that owns AdSense. Read-only access.'));
+    [['client_id', 'Client ID'], ['client_secret', 'Client secret']].forEach(function (o) {
+      var lab = el('div', 'f-field');
+      var l = el('label', null, o[1]); l.htmlFor = 'ads-' + o[0];
+      var i = el('input'); i.id = 'ads-' + o[0]; i.name = o[0]; i.type = o[0] === 'client_secret' ? 'password' : 'text'; i.autocomplete = 'off'; i.spellcheck = false;
+      lab.appendChild(l); lab.appendChild(i); f.appendChild(lab);
+    });
+    var go = el('button', 'btn btn-accent', 'Connect AdSense');
+    go.type = 'submit';
+    f.appendChild(go);
+    var st = el('p', 'f-status');
+    f.appendChild(st);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      go.disabled = true;
+      adsense({ action: 'save', client_id: f.elements.client_id.value, client_secret: f.elements.client_secret.value }).then(function (j) {
+        location.href = j.url;
+      }).catch(function (e2) { go.disabled = false; st.className = 'f-status is-error'; st.textContent = e2.message; });
+    });
+    wrap.appendChild(f);
+    return wrap;
   }
 
   function loadVisitors(box) {
