@@ -1857,6 +1857,7 @@ function adminPage() {
         <button role="tab" type="button" data-tab="reviewed" aria-selected="false">Reviewed</button>
         <button role="tab" type="button" data-tab="fans" aria-selected="false">Sign-ups <span class="admin-count" data-count="fans"></span></button>
         <button role="tab" type="button" data-tab="analytics" aria-selected="false">Analytics</button>
+        <button role="tab" type="button" data-tab="revenue" aria-selected="false">Revenue</button>
         <button role="tab" type="button" data-tab="captcha" aria-selected="false">Captcha</button>
         <button role="tab" type="button" data-tab="flyers" aria-selected="false">Flyer reading</button>
         <button role="tab" type="button" data-tab="settings" aria-selected="false">Password</button>
@@ -1871,6 +1872,7 @@ function adminPage() {
     <div data-pane="reviewed" hidden></div>
     <div data-pane="fans" hidden></div>
     <div data-pane="analytics" hidden></div>
+    <div data-pane="revenue" hidden></div>
     <form class="f-form f-narrow" data-pane="captcha" hidden novalidate>
       <fieldset>
         <legend>Spam check (Cloudflare Turnstile)</legend>

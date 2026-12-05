@@ -143,6 +143,7 @@
     Array.prototype.forEach.call(tabs, function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); });
     Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== name; });
     if (name === 'analytics' && !analyticsLoaded) loadAnalytics();
+    if (name === 'revenue' && !revenueLoaded) loadRevenue();
     if (name === 'captcha') loadCaptcha();
     if (name === 'flyers') loadFlyerKey();
   }
@@ -158,8 +159,10 @@
       renderFans(q.fans || [], q.tally || []);
       showView('panel');
       status(panelStatus, message || '', message ? 'is-success' : '');
-      if (adsenseReturn && currentTab !== 'analytics') { analyticsLoaded = false; selectTab('analytics'); }
-      else if (currentTab === 'analytics') loadAnalytics(); else analyticsLoaded = false;
+      revenueLoaded = false;
+      if (adsenseReturn && currentTab !== 'revenue') selectTab('revenue');
+      else if (currentTab === 'revenue') loadRevenue();
+      if (currentTab === 'analytics') loadAnalytics(); else analyticsLoaded = false;
     }).catch(function (e) {
       if (e.expired) loggedOut(e.message);
       else { showView('panel'); status(panelStatus, e.message, 'is-error'); }
@@ -390,7 +393,25 @@
   var ANALYTICS = root.getAttribute('data-analytics');
   var analyticsLoaded = false;
   var ADSENSE = ANALYTICS ? ANALYTICS.replace(/admin-analytics$/, 'admin-adsense') : '';
-  var adsBox;
+  var adsBox, revenueBar, revenueLoaded = false;
+  // Revenue tab: AdSense earnings, with the same range picker as Analytics (shared range).
+  function loadRevenue() {
+    revenueLoaded = true;
+    var pane = panes.revenue;
+    pane.textContent = '';
+    revenueBar = el('div', 'stat-rangebar');
+    adsBox = el('section', 'stat-section');
+    pane.appendChild(revenueBar);
+    pane.appendChild(adsBox);
+    loadRevenueRange();
+  }
+  function loadRevenueRange() {
+    renderRangeBar(revenueBar, loadRevenueRange);
+    analyticsLoaded = false; // the Analytics tab picks up the new range next time it opens
+    adsBox.textContent = '';
+    adsBox.appendChild(el('p', 'muted', 'Loading ad revenue…'));
+    loadAds(adsBox);
+  }
   // The range every visitor number on the tab uses: { days: 7 | 30 }, one Pacific day { date: 'YYYY-MM-DD' },
   // or a start and end day { from, to } (Pacific, inclusive, up to 31 days in the last 90).
   var range = { days: 30 };
@@ -529,8 +550,6 @@
     var site = el('section', 'stat-section');
     pane.appendChild(rangeBox);
     pane.appendChild(visitorBox);
-    adsBox = el('section', 'stat-section');
-    pane.appendChild(adsBox);
     pane.appendChild(sessionBox);
     pane.appendChild(site);
     site.appendChild(el('p', 'muted', 'Loading…'));
@@ -541,8 +560,10 @@
   }
 
   // Today / Last 7 days / Last 30 days / any one day in the last 90 (Pacific days).
-  function renderRangeBar() {
-    rangeBox.textContent = '';
+  function renderRangeBar(barBox, reload) {
+    barBox = barBox || rangeBox;
+    reload = reload || function () { revenueLoaded = false; loadRange(); };
+    barBox.textContent = '';
     var pick = el('div', 'stat-range');
     pick.setAttribute('role', 'group');
     pick.setAttribute('aria-label', 'Date range');
@@ -552,7 +573,7 @@
       b.type = 'button';
       var on = o[1].date ? range.date === today : !range.date && range.days === o[1].days;
       b.setAttribute('aria-pressed', String(on));
-      b.addEventListener('click', function () { range = o[1]; loadRange(); });
+      b.addEventListener('click', function () { range = o[1]; reload(); });
       pick.appendChild(b);
     });
     // Start and end day (same day twice = that one day, shown by hour).
@@ -583,10 +604,10 @@
       var first = addDays(t, -30);
       if (f < first) { f = first; note.textContent = 'Ranges go up to 31 days, so this starts ' + shortDay(f) + '.'; note.hidden = false; }
       range = f === t ? { date: f } : { from: f, to: t };
-      loadRange();
+      reload();
     }
     inputs.forEach(function (input) { input.addEventListener('change', apply); });
-    rangeBox.appendChild(pick);
+    barBox.appendChild(pick);
   }
 
   function loadRange() {
@@ -596,9 +617,6 @@
     sessionBox.textContent = '';
     sessionBox.appendChild(el('p', 'muted', 'Loading sessions…'));
     loadVisitors(visitorBox);
-    adsBox.textContent = '';
-    adsBox.appendChild(el('p', 'muted', 'Loading ad revenue…'));
-    loadAds(adsBox);
     loadSessions(sessionBox);
   }
 
