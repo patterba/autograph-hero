@@ -570,12 +570,13 @@ function card(s) {
 }
 
 // A card-sized ad that sits among the signings, labelled Sponsored.
-function adCard(slot) {
+function adCard(slot, full = false) {
   // The ad sits in the photo-sized box at the top, at the biggest standard size that fits (336x280,
   // 300x250, 250x250, 200x200; odd exact box sizes got no ads). If nothing loads in 10 s the card hides; the text area below reads "Sponsored content".
-  return `<div class="card card-ad" aria-label="Advertisement">
+  // full: the ad box takes the whole card height (home page), so a 300x250 fits even when 4 columns make the 4:3 photo box too short.
+  return `<div class="card card-ad${full ? ' card-ad-full' : ''}" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
-  <div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored content</h3></div>
+  ${full ? '' : '<div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored content</h3></div>'}
   <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))s.parentNode.hidden=true;},15000);}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
 </div>`;
 }
@@ -962,7 +963,7 @@ function homePage(list) {
     </div>
   </div>
   <div data-home-pane="all">
-  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => (ADS_ON && ADSENSE_SLOT_HOME_CARD && i === 7 ? adCard(ADSENSE_SLOT_HOME_CARD) : '') + card(s)).join('\n')}
+  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => (ADS_ON && ADSENSE_SLOT_HOME_CARD && i === 7 ? adCard(ADSENSE_SLOT_HOME_CARD, true) : '') + card(s)).join('\n')}
 ${moreCard(list.length, list.length - soon.length)}</div>${feedBanner()}` : '<p class="empty">No upcoming signings are listed right now. Check back after the next weekly update.</p>'}
   </div>
   <div data-home-pane="mine" hidden>
