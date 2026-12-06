@@ -572,12 +572,12 @@ function card(s) {
 
 // A card-sized ad that sits among the signings, labelled Sponsored.
 function adCard(slot) {
-  // Whole card is the ad box, so a 300x250 fits in 4 columns (the 4:3 photo box only fit 200x200).
+  // Always a standard 300x250 (owner, 2026-12-06); a card a few px narrower lets it spill into the 24px grid gap.
   // Pushed with {element} only when within ~800px of the screen: a bare push({}) fills the first unfilled
   // <ins> on the page (it was being swallowed by the hidden 320x50 banner), and /events/ has ~100 cards.
   return `<div class="card card-ad card-ad-full" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
-  <script>(function(){var c=document.currentScript.parentNode,b=c.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({element:i});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))c.hidden=true;},15000);}function near(){if(!('IntersectionObserver' in window))return go();var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go();}},{rootMargin:'800px 0px'});o.observe(c);}if(document.readyState==='complete')near();else addEventListener('load',near);})();</script>
+  <script>(function(){var c=document.currentScript.parentNode,b=c.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=W>=260?[300,250]:[250,250];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({element:i});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))c.hidden=true;},15000);}function near(){if(!('IntersectionObserver' in window))return go();var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go();}},{rootMargin:'800px 0px'});o.observe(c);}if(document.readyState==='complete')near();else addEventListener('load',near);})();</script>
 </div>`;
 }
 
