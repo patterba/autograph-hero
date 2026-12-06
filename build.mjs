@@ -21,6 +21,8 @@ const ADSENSE_SLOT_HOME = '9482696125'; // Display unit "Home feed photo"
 const ADSENSE_SLOTS_EVENTS = ['8907981051', '7594899382', '2763364208'];
 // The home feed card uses "Event 1" (2026-11-30: "Home feed photo" wasn't filling there).
 const ADSENSE_SLOT_HOME_FEED = ADSENSE_SLOTS_EVENTS[0];
+// Home 8th-spot ad card, back 2026-12-06 with "Event 2" to test whether that unit fills there.
+const ADSENSE_SLOT_HOME_CARD = ADSENSE_SLOTS_EVENTS[1];
 // Spot 44 and below take turns: Home feed photo, Event 1, Event 2, Event 3, then again.
 // Article ads (top banner, middle unit, bottom banner). Using the Event display units until dedicated
 // "Article top/middle/bottom" units are made in AdSense; swap the IDs here.
@@ -960,7 +962,7 @@ function homePage(list) {
     </div>
   </div>
   <div data-home-pane="all">
-  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => card(s)).join('\n')}
+  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => (ADS_ON && ADSENSE_SLOT_HOME_CARD && i === 7 ? adCard(ADSENSE_SLOT_HOME_CARD) : '') + card(s)).join('\n')}
 ${moreCard(list.length, list.length - soon.length)}</div>${feedBanner()}` : '<p class="empty">No upcoming signings are listed right now. Check back after the next weekly update.</p>'}
   </div>
   <div data-home-pane="mine" hidden>
