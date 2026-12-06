@@ -34,8 +34,8 @@ const ADSENSE_SLOTS_ARTICLE = { top: '8907981051', mid: '7594899382', bottom: '2
 // Off: TOP_AD=off or empty this ID.
 const ADSENSE_SLOT_TOP = (process.env.TOP_AD || '').toLowerCase() === 'off' ? '' : '9482696125';
 // Home page: 728x90 banner after the "Coming up" grid (320x50 on phones), replaced the in-feed card 2026-12-04.
-const feedBanner = () => ADS_ON && ADSENSE_SLOT_HOME_FEED ? `<div class="top-ad feed-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><script>(function(){var w=matchMedia('(min-width:760px)').matches;(adsbygoogle=window.adsbygoogle||[]).push({element:document.currentScript.parentNode.querySelector(w?'.top-ad-desk':'.top-ad-mob')});})();</script></div>` : '';
-const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var w=matchMedia('(min-width:760px)').matches;(adsbygoogle=window.adsbygoogle||[]).push({element:document.currentScript.parentNode.querySelector(w?'.top-ad-desk':'.top-ad-mob')});})();</script></div>` : '';
+const feedBanner = () => ADS_ON && ADSENSE_SLOT_HOME_FEED ? `<div class="top-ad feed-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><script>(function(){var p=document.currentScript.parentNode,w=matchMedia('(min-width:760px)').matches,u=p.querySelector(w?'.top-ad-mob':'.top-ad-desk');u&&u.remove();(adsbygoogle=window.adsbygoogle||[]).push({element:p.querySelector('ins.adsbygoogle')});})();</script></div>` : '';
+const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var p=document.currentScript.parentNode,w=matchMedia('(min-width:760px)').matches,u=p.querySelector(w?'.top-ad-mob':'.top-ad-desk');u&&u.remove();(adsbygoogle=window.adsbygoogle||[]).push({element:p.querySelector('ins.adsbygoogle')});})();</script></div>` : '';
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
 const ADS_ON = (process.env.ADS || '').toLowerCase() !== 'off';
@@ -571,14 +571,13 @@ function card(s) {
 }
 
 // A card-sized ad that sits among the signings, labelled Sponsored.
-function adCard(slot, full = false) {
-  // The ad sits in the photo-sized box at the top, at the biggest standard size that fits (336x280,
-  // 300x250, 250x250, 200x200; odd exact box sizes got no ads). If nothing loads in 10 s the card hides; the text area below reads "Sponsored content".
-  // full: the ad box takes the whole card height (home page), so a 300x250 fits even when 4 columns make the 4:3 photo box too short.
-  return `<div class="card card-ad${full ? ' card-ad-full' : ''}" aria-label="Advertisement">
+function adCard(slot) {
+  // Whole card is the ad box, so a 300x250 fits in 4 columns (the 4:3 photo box only fit 200x200).
+  // Pushed with {element} only when within ~800px of the screen: a bare push({}) fills the first unfilled
+  // <ins> on the page (it was being swallowed by the hidden 320x50 banner), and /events/ has ~100 cards.
+  return `<div class="card card-ad card-ad-full" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
-  ${full ? '' : '<div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored content</h3></div>'}
-  <script>(function(){var s=document.currentScript,b=s.parentNode.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))s.parentNode.hidden=true;},15000);}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
+  <script>(function(){var c=document.currentScript.parentNode,b=c.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=[[336,280],[300,250],[250,250],[200,200]].filter(function(x){return x[0]<=W&&x[1]<=H})[0]||[W,H];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({element:i});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))c.hidden=true;},15000);}function near(){if(!('IntersectionObserver' in window))return go();var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go();}},{rootMargin:'800px 0px'});o.observe(c);}if(document.readyState==='complete')near();else addEventListener('load',near);})();</script>
 </div>`;
 }
 
@@ -964,7 +963,7 @@ function homePage(list) {
     </div>
   </div>
   <div data-home-pane="all">
-  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => (ADS_ON && ADSENSE_SLOT_HOME_CARD && i === 7 ? adCard(ADSENSE_SLOT_HOME_CARD, true) : '') + card(s)).join('\n')}
+  ${soon.length ? `<div class="grid grid-feed">${soon.map((s, i) => (ADS_ON && ADSENSE_SLOT_HOME_CARD && i === 7 ? adCard(ADSENSE_SLOT_HOME_CARD) : '') + card(s)).join('\n')}
 ${moreCard(list.length, list.length - soon.length)}</div>${feedBanner()}` : '<p class="empty">No upcoming signings are listed right now. Check back after the next weekly update.</p>'}
   </div>
   <div data-home-pane="mine" hidden>
@@ -1443,7 +1442,7 @@ function signingEbay(s) {
   const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide">${frame(ebaySrc(cpid, '900x220', topWords, topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league]), 900, 220, `${name} autographs on eBay`, false)}</div>${fit('.ebay-wide', 900, 220)}</div>`;
   const ebayBox = !boxWords ? '' : `<div class="sig-ad"><div class="sig-ad-box">${frame(ebaySrc(cpid, '300x250', boxWords, athlete && !boxPick.nocat ? EBAY_SPORTS_CARDS_CAT : null), 300, 250, `${name} on eBay`)}</div></div>`;
   // Signing-page AdSense: standard 300x250 (300x236 wasn't filling) with unit "Event 3" (2026-12-06).
-  const adsense = ADS_ON && ADSENSE_SLOT_SIGNING ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_SIGNING}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
+  const adsense = ADS_ON && ADSENSE_SLOT_SIGNING ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_SIGNING}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({element:i});else i.parentNode.remove();})();</script></div>` : '';
   return { top, under: ebayBox || adsense ? `<div class="sig-ads">${ebayBox}${adsense}</div>` : '' };
 }
 
@@ -2238,7 +2237,7 @@ function articlesIndexPage(articles) {
 function articleAd(where) {
   const slot = ADSENSE_SLOTS_ARTICLE[where];
   if (!ADS_ON || !slot) return '';
-  return `<div class="article-ad article-ad-${where}"><div class="article-ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="false"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
+  return `<div class="article-ad article-ad-${where}"><div class="article-ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="false"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({element:document.currentScript.previousElementSibling});</script></div>`;
 }
 
 // Puts the middle ad before the <h2> nearest the middle of the article (else after the middle </p>).
