@@ -1,0 +1,21 @@
+# Article schedule (read by the daily "Autograph Hero article writer" scheduled task)
+
+Files in this folder that end in .html are published articles; this file is ignored by the build
+only if it is not .html. Each row is written and published on its due date (Pacific).
+Mark a row done by changing [ ] to [x] and adding the slug.
+
+| Due | Status | Working title | Target keyword |
+|---|---|---|---|
+| 2026-12-07 | [ ] | Mail-In Autograph Signings: How They Work + Every Open Order This Month | mail-in autograph signings |
+| 2026-12-08 | [ ] | How Much Do Autograph Signings Cost? Price Guide by Sport | autograph signing prices / how much does an autograph cost |
+| 2026-12-09 | [ ] | Seahawks Autograph Signings This Winter | Seahawks autograph signings |
+| 2026-12-10 | [ ] | Autograph Signings Near Me: Every Upcoming Signing by State | autograph signings near me |
+| 2026-12-12 | [ ] | How to Authenticate an Autograph: COA, PSA, Beckett & JSA Explained | how to authenticate autographs / PSA vs JSA |
+| 2026-12-15 | [ ] | Baseball Autograph Signings for the 2027 Spring Training Season | baseball autograph signings 2027 |
+| 2026-12-17 | [ ] | Sports Card Shows in 2027: The Complete Calendar | card shows 2027 / sports card shows near me |
+| 2026-12-20 | [ ] | The Busiest Autograph Cities in America (2026 Year in Review) | autograph signings Atlanta / Chicago / etc. |
+| 2026-12-28 | [ ] | Cheapest Hall of Fame Autograph Signings in January 2027 | cheap hall of fame autographs January 2027 |
+| 2026-12-30 | [ ] | 2027 Hall of Fame Class: Where to Get Their Autographs | 2027 hall of fame class autographs |
+
+Already published: cheapest-hof-autographs-november-2026, cheapest-hof-autographs-december-2026,
+sports-autograph-gifts-holidays-2026, in-person-vs-mail-in-vs-private-signings.
