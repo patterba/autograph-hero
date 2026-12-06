@@ -720,7 +720,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .sig-ads { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .sig-ad { flex: 0 0 auto; width: 300px; height: 236px; overflow: hidden; background: #fff; border: 1px solid var(--ink); border-radius: 12px; }
 .sig-ad-box iframe { display: block; width: 300px; height: 250px; border: 0; }
-.sig-ad-google { display: flex; align-items: center; justify-content: center; }
+.sig-ad-google { height: 252px; display: flex; align-items: center; justify-content: center; }
 .sig-ad-google:has(ins[data-ad-status="unfilled"]) { display: none; }
 @media (max-width: 699px) {
   .sig-ads { justify-content: center; }

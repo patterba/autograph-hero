@@ -23,6 +23,7 @@ const ADSENSE_SLOTS_EVENTS = ['8907981051', '7594899382', '2763364208'];
 const ADSENSE_SLOT_HOME_FEED = ADSENSE_SLOTS_EVENTS[0];
 // Home 8th-spot ad card, back 2026-12-06 with "Event 2" to test whether that unit fills there.
 const ADSENSE_SLOT_HOME_CARD = ADSENSE_SLOTS_EVENTS[1];
+const ADSENSE_SLOT_SIGNING = ADSENSE_SLOTS_EVENTS[2];
 // Spot 44 and below take turns: Home feed photo, Event 1, Event 2, Event 3, then again.
 // Article ads (top banner, middle unit, bottom banner). Using the Event display units until dedicated
 // "Article top/middle/bottom" units are made in AdSense; swap the IDs here.
@@ -1441,7 +1442,8 @@ function signingEbay(s) {
   const topWords = topPick && (topPick.words || topPick), boxWords = boxPick && (boxPick.words || boxPick);
   const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide">${frame(ebaySrc(cpid, '900x220', topWords, topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league]), 900, 220, `${name} autographs on eBay`, false)}</div>${fit('.ebay-wide', 900, 220)}</div>`;
   const ebayBox = !boxWords ? '' : `<div class="sig-ad"><div class="sig-ad-box">${frame(ebaySrc(cpid, '300x250', boxWords, athlete && !boxPick.nocat ? EBAY_SPORTS_CARDS_CAT : null), 300, 250, `${name} on eBay`)}</div></div>`;
-  const adsense = ADS_ON && ADSENSE_SLOT_HOME ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:236px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
+  // Signing-page AdSense: standard 300x250 (300x236 wasn't filling) with unit "Event 3" (2026-12-06).
+  const adsense = ADS_ON && ADSENSE_SLOT_SIGNING ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_SIGNING}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({});})();</script></div>` : '';
   return { top, under: ebayBox || adsense ? `<div class="sig-ads">${ebayBox}${adsense}</div>` : '' };
 }
 
