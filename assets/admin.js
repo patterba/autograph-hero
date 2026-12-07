@@ -658,10 +658,12 @@
     var cur = d.currency || 'USD';
     function money(v) { return Number(v || 0).toLocaleString('en-US', { style: 'currency', currency: cur }); }
     var t = d.totals || {};
+    function ecpm(r) { return r.IMPRESSIONS ? (r.ESTIMATED_EARNINGS || 0) * 1000 / r.IMPRESSIONS : 0; }
     var grid = el('div', 'stats');
     stat(grid, money(t.ESTIMATED_EARNINGS), 'Estimated earnings');
     stat(grid, money(t.PAGE_VIEWS_RPM), 'Page RPM · per 1,000 page views');
     stat(grid, num(t.IMPRESSIONS), 'Ad impressions');
+    stat(grid, money(ecpm(t)), 'eCPM · per 1,000 ad impressions');
     stat(grid, num(t.CLICKS), 'Clicks · ' + ((t.IMPRESSIONS_CTR || 0) * 100).toFixed(2) + '% CTR');
     box.appendChild(grid);
     // Earnings per unique visitor, once the visitor count for the same range is in.
@@ -673,7 +675,7 @@
       if (u) per.textContent = money((t.ESTIMATED_EARNINGS || 0) / u) + ' per unique visitor (' + num(u) + ' visitors) · ' + money((t.ESTIMATED_EARNINGS || 0) * 1000 / u) + ' per 1,000 visitors';
     }).catch(function () {});
     var cols = el('div', 'stat-cols');
-    if (!oneDay) cols.appendChild(topTable('Earnings by day', (d.byDay || []).slice().reverse(), [function (r) { return shortDay(r.DATE); }, function (r) { return money(r.ESTIMATED_EARNINGS) + ' · ' + num(r.IMPRESSIONS) + ' imp.'; }]));
+    if (!oneDay) cols.appendChild(topTable('Earnings by day', (d.byDay || []).slice().reverse(), [function (r) { return shortDay(r.DATE); }, function (r) { return money(r.ESTIMATED_EARNINGS) + ' · ' + num(r.IMPRESSIONS) + ' imp. · eCPM ' + money(ecpm(r)); }]));
     cols.appendChild(topTable('Earnings by ad unit', d.byUnit || [], [function (r) { return r.AD_UNIT_NAME || '(no unit)'; }, function (r) { return money(r.ESTIMATED_EARNINGS) + ' · RPM ' + money(r.PAGE_VIEWS_RPM); }]));
     box.appendChild(cols);
     box.appendChild(el('p', 'muted small', 'From AdSense (estimated; today\'s numbers lag a few hours and final amounts settle after the month closes). Days follow your AdSense account\'s time zone.'));
