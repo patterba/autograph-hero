@@ -7,7 +7,7 @@ Mark a row done by changing [ ] to [x] and adding the slug.
 | Due | Status | Working title | Target keyword |
 |---|---|---|---|
 | 2026-12-07 | [x] mail-in-autograph-signings-december-2026 | Mail-In Autograph Signings: How They Work + Every Open Order This Month | mail-in autograph signings |
-| 2026-12-08 | [ ] | How Much Do Autograph Signings Cost? Price Guide by Sport | autograph signing prices / how much does an autograph cost |
+| 2026-12-08 | [x] autograph-signing-prices-by-sport | How Much Do Autograph Signings Cost? Price Guide by Sport | autograph signing prices / how much does an autograph cost |
 | 2026-12-09 | [ ] | Seahawks Autograph Signings This Winter | Seahawks autograph signings |
 | 2026-12-10 | [ ] | Autograph Signings Near Me: Every Upcoming Signing by State | autograph signings near me |
 | 2026-12-12 | [ ] | How to Authenticate an Autograph: COA, PSA, Beckett & JSA Explained | how to authenticate autographs / PSA vs JSA |
