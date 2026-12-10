@@ -9,7 +9,7 @@ Mark a row done by changing [ ] to [x] and adding the slug.
 | 2026-12-07 | [x] mail-in-autograph-signings-december-2026 | Mail-In Autograph Signings: How They Work + Every Open Order This Month | mail-in autograph signings |
 | 2026-12-08 | [x] autograph-signing-prices-by-sport | How Much Do Autograph Signings Cost? Price Guide by Sport | autograph signing prices / how much does an autograph cost |
 | 2026-12-09 | [x] seahawks-autograph-signings-winter-2026 | Seahawks Autograph Signings This Winter | Seahawks autograph signings |
-| 2026-12-10 | [ ] | Autograph Signings Near Me: Every Upcoming Signing by State | autograph signings near me |
+| 2026-12-10 | [x] autograph-signings-near-me-by-state | Autograph Signings Near Me: Every Upcoming Signing by State | autograph signings near me |
 | 2026-12-12 | [ ] | How to Authenticate an Autograph: COA, PSA, Beckett & JSA Explained | how to authenticate autographs / PSA vs JSA |
 | 2026-12-15 | [ ] | Baseball Autograph Signings for the 2027 Spring Training Season | baseball autograph signings 2027 |
 | 2026-12-17 | [ ] | Sports Card Shows in 2027: The Complete Calendar | card shows 2027 / sports card shows near me |
