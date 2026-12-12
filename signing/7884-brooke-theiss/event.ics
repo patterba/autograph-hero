@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7884@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:Brooke Theiss autograph signing
+DESCRIPTION:Details: https://texasfrightmareweekend.com/guests/#brooke-theiss\nConfirm details with the organizer before you go.
+LOCATION:Irving Convention Center\, 500 West Las Colinas Blvd\, Irving\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Brooke Theiss autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

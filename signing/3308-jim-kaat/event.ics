@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-3308@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Jim Kaat autograph signing
+DESCRIPTION:Time: 1:30 PM\nDetails: https://www.tristarproductions.com/schedule.html#houston-jim-kaat\nConfirm details with the organizer before you go.
+LOCATION:Reliant Arena\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jim Kaat autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7667@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Meg Cabot autograph signing
+DESCRIPTION:Time: 6:00 pm\nDetails: https://andersonsbookshop.com/event/2026-12-11/meg-cabot\nConfirm details with the organizer before you go.
+LOCATION:Anderson's Bookshop Downers Grove\, 5112 Main St\, Downers Grove\, IL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Meg Cabot autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

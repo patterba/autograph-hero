@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7850@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Orel Hershiser autograph signing
+DESCRIPTION:Time: 10:00 AM – 11:30 AM\nDetails: https://legendsattic.com/event/orel-hershiser-autograph-signing-photo-opportunity/\nConfirm details with the organizer before you go.
+LOCATION:Legends' Attic – Claremont\, 619 W Foothill Blvd\, Claremont\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Orel Hershiser autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

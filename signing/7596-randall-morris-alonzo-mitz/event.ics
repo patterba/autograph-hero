@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7596@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Randall Morris & Alonzo Mitz autograph signing
+DESCRIPTION:Time: 2:30p\nOrder deadline: Tuesday\, December 15\, 2026\nConfirm details with the organizer before you go.
+LOCATION:Marysville Opera House\, Marysville\, WA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Randall Morris & Alonzo Mitz autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

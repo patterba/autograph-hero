@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-5073@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:Nate Archibald autograph signing
+DESCRIPTION:Time: 1:30 PM\nDetails: https://www.tristarproductions.com/schedule.html#houston-nate-archibald\nConfirm details with the organizer before you go.
+LOCATION:Reliant Arena\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Nate Archibald autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7879@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:Nicko McBrain autograph signing
+DESCRIPTION:Details: https://texasfrightmareweekend.com/guests/#nicko-mcbrain\nConfirm details with the organizer before you go.
+LOCATION:Irving Convention Center\, 500 West Las Colinas Blvd\, Irving\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Nicko McBrain autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

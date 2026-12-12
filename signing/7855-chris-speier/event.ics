@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7855@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:Chris Speier autograph signing
+DESCRIPTION:Time: 11:00 AM to 1:00 PM\nDetails: https://www.trifectacollectibles.com/event/chris-speier-public-signing-the-card-attic-concord/\nConfirm details with the organizer before you go.
+LOCATION:The Card Attic\, Sunvalley Mall\, 1 Sun Valley Mall\, Suite 240 A\, Concord\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Chris Speier autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

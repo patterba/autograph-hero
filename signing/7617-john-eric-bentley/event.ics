@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7617@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270806
+DTEND;VALUE=DATE:20270807
+SUMMARY:John Eric Bentley autograph signing
+DESCRIPTION:Details: https://otakon.com/2026guests/#john-eric-bentley\nConfirm details with the organizer before you go.
+LOCATION:Walter E. Washington Convention Center\, Washington\, DC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: John Eric Bentley autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

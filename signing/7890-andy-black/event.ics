@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7890@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:Andy Black autograph signing
+DESCRIPTION:Details: https://madmonster.com/carolina-2027/#andy-black\nConfirm details with the organizer before you go.
+LOCATION:Embassy Suites by Hilton\, Concord\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Andy Black autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

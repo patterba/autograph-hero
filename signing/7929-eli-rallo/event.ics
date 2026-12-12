@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7929@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:Eli Rallo autograph signing
+DESCRIPTION:Time: 6:00 pm\; ticket includes a signed copy\nDetails: https://brooklinebooksmith.com/event/2027-03-18/eli-rallo-i-hope-eden-reads\nConfirm details with the organizer before you go.
+LOCATION:Coolidge Corner Theatre\, 290 Harvard St\, Brookline\, MA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Eli Rallo autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7851@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Larry Thomas autograph signing
+DESCRIPTION:Time: 12:00 PM – 1:00 PM\nDetails: https://legendsattic.com/event/larry-thomas-autograph-signing-the-soup-nazi/\nConfirm details with the organizer before you go.
+LOCATION:Legends' Attic\, 619 W Foothill Blvd\, Claremont\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Larry Thomas autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-5737@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Carlos Beltran autograph signing
+DESCRIPTION:Time: 11:30 AM\nDetails: https://www.tristarproductions.com/schedule.html#houston-carlos-beltran\nConfirm details with the organizer before you go.
+LOCATION:Reliant Arena\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Carlos Beltran autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

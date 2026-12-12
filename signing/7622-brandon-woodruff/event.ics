@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7622@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Brandon Woodruff autograph signing
+DESCRIPTION:Time: Time TBD\nDetails: https://www.wscsportswi.com/P/12908/BrandonWoodruffPublicAutographSigning-TimeTBD\nConfirm details with the organizer before you go.
+LOCATION:WI Card & Autograph Show
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Brandon Woodruff autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

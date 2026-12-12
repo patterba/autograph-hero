@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7619@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Bill Moseley autograph signing
+DESCRIPTION:Details: https://crypticonseattle.com/guests/#bill-moseley\nConfirm details with the organizer before you go.
+LOCATION:DoubleTree by Hilton Hotel Seattle Airport\, 18740 International Blvd\, Seattle\, WA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Bill Moseley autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

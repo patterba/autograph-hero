@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7928@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:Edgar "Dook" Chase IV autograph signing
+DESCRIPTION:Time: 6:00pm - 7:30pm\nDetails: https://octaviabooks.com/event/2026-12-17/dook-chase-chefs-journey-signing-and-discussion-edgar-dook-chase-iv\nConfirm details with the organizer before you go.
+LOCATION:Octavia Books\, 513 Octavia Street\, New Orleans\, LA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Edgar "Dook" Chase IV autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

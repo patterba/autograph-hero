@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6575@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Patricia Cornwell autograph signing
+DESCRIPTION:Time: 6:00pm\nDetails: https://www.harvard.com/event/patricia-cornwell\nConfirm details with the organizer before you go.
+LOCATION:The Brattle Theatre\, 40 Brattle Street\, Cambridge\, MA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Patricia Cornwell autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

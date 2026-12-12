@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6615@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270808
+DTEND;VALUE=DATE:20270809
+SUMMARY:William Shatner autograph signing
+DESCRIPTION:Details: https://creationent.com/events/stlv-27/guests#william-shatner\nConfirm details with the organizer before you go.
+LOCATION:Rio Hotel & Casino\, 3700 W Flamingo Road\, Las Vegas\, NV
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: William Shatner autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

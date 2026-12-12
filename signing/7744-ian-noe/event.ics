@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7744@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:Ian Noe autograph signing
+DESCRIPTION:Time: 4:00–5:00 PM\nDetails: https://www.grimeys.com/events/ian-noe-canyon-falls-trailer-band\nConfirm details with the organizer before you go.
+LOCATION:Grimey's New and Preloved Music\, 1060 East Trinity Lane\, Nashville\, TN
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Ian Noe autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

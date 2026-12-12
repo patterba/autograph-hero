@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7840@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Mitch Whitaker Band autograph signing
+DESCRIPTION:Time: 5:00 PM\nDetails: https://musicmillennium.com/Event/69944\nConfirm details with the organizer before you go.
+LOCATION:Music Millennium\, 3158 E Burnside St\, Portland\, OR
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Mitch Whitaker Band autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

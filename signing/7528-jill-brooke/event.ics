@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7528@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Jill Brooke autograph signing
+DESCRIPTION:Time: 2:00pm\nDetails: https://shop.booksandbooks.com/event/2026-12-13/how-flowers-tell-our-stories-afternoon-jill-brooke\nConfirm details with the organizer before you go.
+LOCATION:Miami Beach Botanical Garden\, 2000 Convention Ctr Dr\, Miami Beach\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jill Brooke autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

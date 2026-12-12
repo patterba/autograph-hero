@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-3318@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Mitch Williams autograph signing
+DESCRIPTION:Time: 2:00 PM\nDetails: https://www.tristarproductions.com/schedule.html#houston-mitch-williams\nConfirm details with the organizer before you go.
+LOCATION:Reliant Arena\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Mitch Williams autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

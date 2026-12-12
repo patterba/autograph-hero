@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-6504@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270612
+SUMMARY:Jeff Dekal autograph signing
+DESCRIPTION:Details: https://www.heroesonline.com/heroescon/featured-guests/#jeff-dekal\nConfirm details with the organizer before you go.
+LOCATION:Charlotte Convention Center\, 501 S. College St.\, Charlotte\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jeff Dekal autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

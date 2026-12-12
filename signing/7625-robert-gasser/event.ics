@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7625@autographhero.com
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Robert Gasser autograph signing
+DESCRIPTION:Time: Time TBD\nDetails: https://www.wscsportswi.com/P/12911/BrandonWoodruffPublicAutographSigning-TimeTBD\nConfirm details with the organizer before you go.
+LOCATION:WI Card & Autograph Show
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Robert Gasser autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
