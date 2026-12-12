@@ -108,6 +108,8 @@ const ORIGIN = (process.env.SITE_ORIGIN || 'https://autographhero.com').replace(
 // These codes are public: they only prove who owns the site. GitHub variables can override them.
 const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
 const BING_VERIFY = (process.env.BING_SITE_VERIFICATION || '').trim();
+// impact.com (affiliate network) site ownership check. Public code; IMPACT_SITE_VERIFICATION overrides.
+const IMPACT_VERIFY = (process.env.IMPACT_SITE_VERIFICATION || 'fd349ada-ad40-4870-befa-5821ac33e845').trim();
 // IndexNow (Bing, Yandex, Seznam, Naver): the build writes /<key>.txt and the publish workflow
 // sends changed URLs (scripts/indexnow.mjs). The key is public by design; it only proves the site
 // owns the submissions. A GitHub variable INDEXNOW_KEY can replace it (8-128 letters, digits or -).
@@ -799,6 +801,7 @@ ${admin ? '' : LATE_LOADER + GA_SCRIPT}
 ${canonical && !hidden ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
 ${GOOGLE_VERIFY && pathname === '/' ? `<meta name="google-site-verification" content="${esc(GOOGLE_VERIFY)}">` : ''}
 ${BING_VERIFY && pathname === '/' ? `<meta name="msvalidate.01" content="${esc(BING_VERIFY)}">` : ''}
+${IMPACT_VERIFY && pathname === '/' ? `<meta name="impact-site-verification" value="${esc(IMPACT_VERIFY)}">` : ''}
 <meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:title" content="${esc(title || full)}">
 <meta property="og:description" content="${esc(description)}">
