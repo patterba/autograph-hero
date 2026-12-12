@@ -394,7 +394,7 @@
   var analyticsLoaded = false;
   var ADSENSE = ANALYTICS ? ANALYTICS.replace(/admin-analytics$/, 'admin-adsense') : '';
   var EBAY = ANALYTICS ? ANALYTICS.replace(/admin-analytics$/, 'admin-ebay') : '';
-  var adsBox, ebayBox, revenueBar, revenueLoaded = false;
+  var adsBox, ebayBox, totalBox, revTotals = {}, revenueBar, revenueLoaded = false;
   // Revenue tab: AdSense earnings, with the same range picker as Analytics (shared range).
   function loadRevenue() {
     revenueLoaded = true;
@@ -403,7 +403,9 @@
     revenueBar = el('div', 'stat-rangebar');
     adsBox = el('section', 'stat-section');
     ebayBox = el('section', 'stat-section');
+    totalBox = el('section', 'stat-section');
     pane.appendChild(revenueBar);
+    pane.appendChild(totalBox);
     pane.appendChild(adsBox);
     pane.appendChild(ebayBox);
     loadRevenueRange();
@@ -411,6 +413,8 @@
   function loadRevenueRange() {
     renderRangeBar(revenueBar, loadRevenueRange);
     analyticsLoaded = false; // the Analytics tab picks up the new range next time it opens
+    revTotals = {};
+    renderTotal();
     adsBox.textContent = '';
     adsBox.appendChild(el('p', 'muted', 'Loading ad revenue…'));
     loadAds(adsBox);
@@ -646,8 +650,12 @@
   }
   function loadAds(box) {
     var rd = rangeDays();
-    adsense({ action: 'report', from: rd[0], to: rd[1] }).then(function (d) { renderAds(box, d); }).catch(function (e) {
+    adsense({ action: 'report', from: rd[0], to: rd[1] }).then(function (d) {
+      setRevTotal('adsense', d.connected ? Number((d.totals || {}).ESTIMATED_EARNINGS || 0) : false);
+      renderAds(box, d);
+    }).catch(function (e) {
       if (e.expired) { loggedOut(e.message); return; }
+      setRevTotal('adsense', false);
       box.textContent = '';
       box.appendChild(el('h2', 'admin-h2', 'Ad revenue'));
       box.appendChild(el('p', 'f-status is-error', e.message));
@@ -720,6 +728,24 @@
     return wrap;
   }
 
+  // Combined AdSense + eBay earnings at the top of the Revenue tab; each source reports in when loaded
+  // (a number), or false when it isn't connected / failed.
+  function setRevTotal(k, v) { revTotals[k] = v; renderTotal(); }
+  function renderTotal() {
+    if (!totalBox) return;
+    totalBox.textContent = '';
+    var a = revTotals.adsense, b = revTotals.ebay;
+    if (a === undefined && b === undefined) return;
+    function money(v) { return Number(v || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' }); }
+    totalBox.appendChild(el('h2', 'admin-h2', 'Total revenue · ' + (range.date ? (range.date === laToday() ? 'Today' : shortDay(range.date)) : range.from ? rangeText() : 'Last ' + range.days + ' days')));
+    var grid = el('div', 'stats');
+    var waiting = a === undefined || b === undefined;
+    stat(grid, money((a || 0) + (b || 0)) + (waiting ? '…' : ''), 'AdSense + eBay');
+    stat(grid, a === undefined ? '…' : a === false ? '—' : money(a), 'AdSense' + (a === false ? ' · not connected' : ''));
+    stat(grid, b === undefined ? '…' : b === false ? '—' : money(b), 'eBay Partner Network' + (b === false ? ' · not connected' : ''));
+    totalBox.appendChild(grid);
+  }
+
   // ---- eBay Partner Network revenue (edge function admin-ebay; Account SID + Auth Token in Vault)
   function ebay(body) {
     return token().then(function (t) {
@@ -734,8 +760,12 @@
   }
   function loadEbay(box) {
     var rd = rangeDays();
-    ebay({ action: 'report', from: rd[0], to: rd[1] }).then(function (d) { renderEbay(box, d); }).catch(function (e) {
+    ebay({ action: 'report', from: rd[0], to: rd[1] }).then(function (d) {
+      setRevTotal('ebay', d.connected ? Number((d.totals || {}).earnings || 0) : false);
+      renderEbay(box, d);
+    }).catch(function (e) {
       if (e.expired) { loggedOut(e.message); return; }
+      setRevTotal('ebay', false);
       box.textContent = '';
       box.appendChild(el('h2', 'admin-h2', 'eBay Partner Network'));
       box.appendChild(el('p', 'f-status is-error', e.message));
