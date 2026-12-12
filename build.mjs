@@ -36,6 +36,10 @@ const ADSENSE_SLOTS_ARTICLE = { top: '8907981051', mid: '7594899382', bottom: '2
 const ADSENSE_SLOT_TOP = (process.env.TOP_AD || '').toLowerCase() === 'off' ? '' : '9482696125';
 // Home page: 728x90 banner after the "Coming up" grid (320x50 on phones), replaced the in-feed card 2026-12-04.
 const feedBanner = () => ADS_ON && ADSENSE_SLOT_HOME_FEED ? `<div class="top-ad feed-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_FEED}"></ins><script>(function(){var p=document.currentScript.parentNode,w=matchMedia('(min-width:760px)').matches,u=p.querySelector(w?'.top-ad-mob':'.top-ad-desk');u&&u.remove();(adsbygoogle=window.adsbygoogle||[]).push({element:p.querySelector('ins.adsbygoogle')});})();</script></div>` : '';
+// Home page only (2026-12-12): desktop (1002px+ wide, room for 970 + padding) gets the 970x90 unit
+// "Home Page - 970x90 (desktop)" 3010322931; tablets keep the 728x90, phones the 320x50 (unit ADSENSE_SLOT_TOP).
+const ADSENSE_SLOT_HOME_TOP = '3010322931';
+const homeTopAd = () => ADS_ON && ADSENSE_SLOT_TOP && ADSENSE_SLOT_HOME_TOP ? `<div class="top-ad top-ad-home"><ins class="adsbygoogle top-ad-wide" style="display:inline-block;width:970px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_HOME_TOP}"></ins><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var p=document.currentScript.parentNode,k=matchMedia('(min-width:1002px)').matches?'.top-ad-wide':matchMedia('(min-width:760px)').matches?'.top-ad-desk':'.top-ad-mob';p.querySelectorAll('ins.adsbygoogle').forEach(function(i){if(!i.matches(k))i.remove();});(adsbygoogle=window.adsbygoogle||[]).push({element:p.querySelector('ins.adsbygoogle')});})();</script></div>` : '';
 const topAd = () => ADS_ON && ADSENSE_SLOT_TOP ? `<div class="top-ad"><ins class="adsbygoogle top-ad-desk" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><ins class="adsbygoogle top-ad-mob" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_TOP}"></ins><script>(function(){var p=document.currentScript.parentNode,w=matchMedia('(min-width:760px)').matches,u=p.querySelector(w?'.top-ad-mob':'.top-ad-desk');u&&u.remove();(adsbygoogle=window.adsbygoogle||[]).push({element:p.querySelector('ins.adsbygoogle')});})();</script></div>` : '';
 const eventsAdSlot = (k) => k < 3 ? ADSENSE_SLOTS_EVENTS[k] : [ADSENSE_SLOT_HOME, ...ADSENSE_SLOTS_EVENTS][(k - 3) % 4];
 // Ad cards show unless ADS=off (AdSense approved the site 2026-11-11).
@@ -836,7 +840,7 @@ ${admin ? '' : ADSENSE_SCRIPT}
     <a class="btn btn-ink btn-sm btn-stack" href="${esc(link('/signup/'))}"${pathname === '/signup/' ? ' aria-current="page"' : ''}><span class="btn-main">Sign Up</span><span class="btn-sub">Never Miss A Signing</span></a>
   </div>
 </header>
-${admin || pathname.startsWith('/articles/') && pathname !== '/articles/' || pathname === '/offline/' ? '' : topAd()}
+${admin || pathname.startsWith('/articles/') && pathname !== '/articles/' || pathname === '/offline/' ? '' : pathname === '/' ? homeTopAd() : topAd()}
 <main id="main">
 ${body}
 </main>
