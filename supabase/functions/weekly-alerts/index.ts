@@ -12,6 +12,9 @@
 // email listing their next N matches (fans with no matches at all are still skipped).
 // Add "copy_to": "you@example.com" (with "only") to send a copy of that fan's email to you
 // instead: subject marked as a copy, unsubscribe link disabled, and the fan's record untouched.
+// Add "half": 0 or 1 to send only to fans with an even (0) or odd (1) id. The cron sends
+// half 0 on Thursday and half 1 on Friday, so each fan still gets one email a week but
+// the daily send volume stays under the free Resend plan's limits.
 // JWT verification is off; the shared secret is the check.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
@@ -200,7 +203,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(404, { ok: false });
   const secret = await rpcText("site_cron_secret");
   if (!secret || req.headers.get("x-cron-secret") !== secret) return json(401, { ok: false });
-  const opts = await req.json().catch(() => ({})) as { only?: string; force?: boolean; dry?: boolean; roundup?: number; copy_to?: string };
+  const opts = await req.json().catch(() => ({})) as { only?: string; force?: boolean; dry?: boolean; roundup?: number; copy_to?: string; half?: number };
   const resendKey = (Deno.env.get("RESEND_API_KEY") || "").trim() || (await rpcText("site_resend_key"));
   if (!resendKey) return json(500, { ok: false, error: "no Resend key" });
   const copyTo = typeof opts.copy_to === "string" && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(opts.copy_to) ? opts.copy_to.trim() : "";
@@ -212,7 +215,8 @@ Deno.serve(async (req) => {
   if (opts.only) q += `&email=eq.${encodeURIComponent(String(opts.only).toLowerCase())}`;
   const sr = await db(q);
   if (!sr.ok) return json(500, { ok: false, error: await sr.text() });
-  const subs = await sr.json();
+  let subs = await sr.json();
+  if (opts.half === 0 || opts.half === 1) subs = subs.filter((s: { id: number }) => Number(s.id) % 2 === opts.half);
 
   const weekAgo = Date.now() - 8 * 24 * 3600_000;
   const outgoing: { id: number; email: string; payload: Record<string, unknown> }[] = [];
