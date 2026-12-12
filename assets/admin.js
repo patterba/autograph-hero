@@ -393,7 +393,8 @@
   var ANALYTICS = root.getAttribute('data-analytics');
   var analyticsLoaded = false;
   var ADSENSE = ANALYTICS ? ANALYTICS.replace(/admin-analytics$/, 'admin-adsense') : '';
-  var adsBox, revenueBar, revenueLoaded = false;
+  var EBAY = ANALYTICS ? ANALYTICS.replace(/admin-analytics$/, 'admin-ebay') : '';
+  var adsBox, ebayBox, revenueBar, revenueLoaded = false;
   // Revenue tab: AdSense earnings, with the same range picker as Analytics (shared range).
   function loadRevenue() {
     revenueLoaded = true;
@@ -401,8 +402,10 @@
     pane.textContent = '';
     revenueBar = el('div', 'stat-rangebar');
     adsBox = el('section', 'stat-section');
+    ebayBox = el('section', 'stat-section');
     pane.appendChild(revenueBar);
     pane.appendChild(adsBox);
+    pane.appendChild(ebayBox);
     loadRevenueRange();
   }
   function loadRevenueRange() {
@@ -411,6 +414,9 @@
     adsBox.textContent = '';
     adsBox.appendChild(el('p', 'muted', 'Loading ad revenue…'));
     loadAds(adsBox);
+    ebayBox.textContent = '';
+    ebayBox.appendChild(el('p', 'muted', 'Loading eBay Partner Network…'));
+    loadEbay(ebayBox);
   }
   // The range every visitor number on the tab uses: { days: 7 | 30 }, one Pacific day { date: 'YYYY-MM-DD' },
   // or a start and end day { from, to } (Pacific, inclusive, up to 31 days in the last 90).
@@ -708,6 +714,81 @@
       go.disabled = true;
       adsense({ action: 'save', client_id: f.elements.client_id.value, client_secret: f.elements.client_secret.value }).then(function (j) {
         location.href = j.url;
+      }).catch(function (e2) { go.disabled = false; st.className = 'f-status is-error'; st.textContent = e2.message; });
+    });
+    wrap.appendChild(f);
+    return wrap;
+  }
+
+  // ---- eBay Partner Network revenue (edge function admin-ebay; Account SID + Auth Token in Vault)
+  function ebay(body) {
+    return token().then(function (t) {
+      return fetch(EBAY, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 || r.status === 403) { var e = new Error('Your login has expired. Please log in again.'); e.expired = true; throw e; }
+        if (!r.ok || j.error) throw new Error(j.error || 'Could not reach eBay Partner Network.');
+        return j;
+      });
+    });
+  }
+  function loadEbay(box) {
+    var rd = rangeDays();
+    ebay({ action: 'report', from: rd[0], to: rd[1] }).then(function (d) { renderEbay(box, d); }).catch(function (e) {
+      if (e.expired) { loggedOut(e.message); return; }
+      box.textContent = '';
+      box.appendChild(el('h2', 'admin-h2', 'eBay Partner Network'));
+      box.appendChild(el('p', 'f-status is-error', e.message));
+      box.appendChild(ebayForm(false));
+    });
+  }
+  function renderEbay(box, d) {
+    box.textContent = '';
+    var oneDay = !!range.date;
+    box.appendChild(el('h2', 'admin-h2', 'eBay Partner Network · ' + (oneDay ? (range.date === laToday() ? 'Today' : shortDay(range.date)) : range.from ? rangeText() : 'Last ' + range.days + ' days')));
+    if (!d.connected) { box.appendChild(ebayForm(false)); return; }
+    function money(v) { return Number(v || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' }); }
+    var t = d.totals || {};
+    var grid = el('div', 'stats');
+    stat(grid, money(t.earnings), 'Earnings');
+    stat(grid, num(t.clicks), 'Clicks' + (t.impressions ? ' · ' + num(t.impressions) + ' impressions' : ''));
+    stat(grid, money(t.clicks ? t.earnings / t.clicks : 0), 'EPC · earnings per click');
+    stat(grid, num(t.transactions), 'Sales · ' + money(t.sales) + ' sold');
+    box.appendChild(grid);
+    var cols = el('div', 'stat-cols');
+    if (!oneDay) cols.appendChild(topTable('Earnings by day', (d.byDay || []).slice().reverse(), [function (r) { return shortDay(r.date); }, function (r) { return money(r.earnings) + ' · ' + num(r.clicks) + ' clicks · ' + num(r.transactions) + ' sales'; }]));
+    cols.appendChild(topTable('Earnings by campaign', d.byCampaign || [], [function (r) { return r.name; }, function (r) { return money(r.earnings) + ' · ' + num(r.clicks) + ' clicks'; }]));
+    box.appendChild(cols);
+    box.appendChild(el('p', 'muted small', 'From the EPN Reporting API (all checkout sites, earnings by event date). Sales can take a day or two to show up and can still be reversed by eBay.'));
+    box.appendChild(ebayForm(true));
+  }
+  function ebayForm(connected) {
+    var wrap = el('div', 'stat-connect');
+    if (connected) {
+      var b = el('button', 'btn btn-ghost btn-sm', 'Disconnect eBay');
+      b.type = 'button';
+      b.addEventListener('click', function () { ebay({ action: 'disconnect' }).then(function () { loadEbay(ebayBox); }); });
+      wrap.appendChild(b);
+      return wrap;
+    }
+    var f = el('form', 'f-form');
+    f.appendChild(el('p', 'f-hint', 'Connect eBay Partner Network: in EPN click the cloud icon (bottom left) > API > Enable API Access, then paste the Account SID and Auth Token (the read-only pair works too).'));
+    [['sid', 'Account SID'], ['token', 'Auth Token']].forEach(function (o) {
+      var lab = el('div', 'f-field');
+      var l = el('label', null, o[1]); l.htmlFor = 'epn-' + o[0];
+      var i = el('input'); i.id = 'epn-' + o[0]; i.name = o[0]; i.type = o[0] === 'token' ? 'password' : 'text'; i.autocomplete = 'off'; i.spellcheck = false;
+      lab.appendChild(l); lab.appendChild(i); f.appendChild(lab);
+    });
+    var go = el('button', 'btn btn-accent', 'Connect eBay');
+    go.type = 'submit';
+    f.appendChild(go);
+    var st = el('p', 'f-status');
+    f.appendChild(st);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      go.disabled = true;
+      ebay({ action: 'save', sid: f.elements.sid.value, token: f.elements.token.value }).then(function () {
+        loadEbay(ebayBox);
       }).catch(function (e2) { go.disabled = false; st.className = 'f-status is-error'; st.textContent = e2.message; });
     });
     wrap.appendChild(f);
