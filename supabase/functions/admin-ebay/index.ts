@@ -48,12 +48,21 @@ const okDay = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.tes
 const n = (v: unknown) => { const x = Number(String(v ?? '').replace(/[$,%\s]/g, '')); return isFinite(x) ? x : 0; };
 
 async function report(sid: string, tok: string, name: string, q: Record<string, string>) {
-  const url = `https://api.partner.ebay.com/Mediapartners/${encodeURIComponent(sid)}/Reports/${name}.json?${new URLSearchParams(q)}`;
-  const r = await fetch(url, { headers: { Authorization: 'Basic ' + btoa(`${sid}:${tok}`), Accept: 'application/json' } });
-  const text = await r.text();
-  if (r.status === 401 || r.status === 403) throw new EpnError('eBay refused the Account SID / Auth Token. Check them on EPN (cloud icon > API) and save again.');
-  if (r.status === 429) throw new EpnError('eBay is rate-limiting reports right now. Try again in a minute.');
-  if (!r.ok) throw new EpnError(`eBay Partner Network: ${r.status} ${text.slice(0, 200)}`);
+  const auth = 'Basic ' + btoa(`${sid}:${tok}`);
+  // eBay's docs show both casings of the path; try the newer lowercase one first.
+  const paths = [`mediapartners/${encodeURIComponent(sid)}/reports/${name}.json`, `Mediapartners/${encodeURIComponent(sid)}/Reports/${name}.json`];
+  let r: Response | null = null, text = '';
+  for (const p of paths) {
+    r = await fetch(`https://api.partner.ebay.com/${p}?${new URLSearchParams(q)}`, { headers: { Authorization: auth, Accept: 'application/json' } });
+    text = await r.text();
+    console.log(`epn ${name} ${p.split('/')[0]} -> ${r.status} ${text.slice(0, 300)}`);
+    if (r.ok) break;
+  }
+  if (!r!.ok) {
+    const why = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (r!.status === 429) throw new EpnError('eBay is rate-limiting reports right now. Try again in a minute.');
+    throw new EpnError(`eBay said ${r!.status}${why ? ': ' + why : ''}`);
+  }
   let j: any;
   try { j = JSON.parse(text); } catch { throw new EpnError('eBay Partner Network sent something that isn\'t JSON.'); }
   // The wrapper isn't documented; accept a bare array or the first array found in the object.
@@ -76,10 +85,10 @@ Deno.serve(async (req) => {
       return reply({ connected: false });
     }
     if (body.action === 'save') {
-      const sid = String(body.sid || '').trim(), tok = String(body.token || '').trim();
+      const sid = String(body.sid || '').replace(/\s/g, ''), tok = String(body.token || '').replace(/\s/g, '');
       if (!sid || !tok) return reply({ error: 'Paste both the Account SID and the Auth Token.' }, 400);
-      const today = new Date().toISOString().slice(0, 10);
-      await report(sid, tok, 'ebay_partner_perf_by_day', { CHECKOUT_SITE: '0', START_DATE: today, END_DATE: today }); // test first
+      const day = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+      await report(sid, tok, 'ebay_partner_perf_by_day', { CAMPAIGN_ID: '0', CHECKOUT_SITE: '0', START_DATE: day(8), END_DATE: day(2) }); // test first
       await rpc('site_epn_put', { p_name: 'epn_account_sid', p_value: sid });
       await rpc('site_epn_put', { p_name: 'epn_auth_token', p_value: tok });
       return reply({ connected: true });
