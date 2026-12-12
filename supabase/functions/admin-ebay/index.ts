@@ -1,7 +1,7 @@
 // eBay Partner Network earnings for the admin "Revenue" tab.
 // POST (admin login required): {action:"status"} | {action:"save", sid, token} | {action:"report", from, to}
 //   | {action:"disconnect"}. EPN Reporting API (Basic auth, Account SID + Auth Token from
-// EPN > cloud icon > API), reports ebay_partner_perf_by_day and ebay_partner_perf_by_campaign.
+// EPN > cloud icon > API), Transaction Detail Report for earnings; perf_by_day / perf_by_campaign for clicks when the account may run them.
 // Credentials live in Vault (epn_account_sid / epn_auth_token) via public.site_epn_settings() / site_epn_put().
 // Deployed with verify_jwt false: it checks the caller's login itself.
 
@@ -42,7 +42,7 @@ const CAMPAIGNS: Record<string, string> = {
   '5339250312': 'Entertainment', '5339250313': 'Musicians', '5339250314': 'Authors', '5339250315': 'Artists',
 };
 
-class EpnError extends Error {}
+class EpnError extends Error { status: number; constructor(m: string, status = 0) { super(m); this.status = status; } }
 const okDay = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 // "$1,234.50" / "12.5%" / "3" -> number
 const n = (v: unknown) => { const x = Number(String(v ?? '').replace(/[$,%\s]/g, '')); return isFinite(x) ? x : 0; };
@@ -61,13 +61,21 @@ async function report(sid: string, tok: string, name: string, q: Record<string, 
   if (!r!.ok) {
     const why = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
     if (r!.status === 429) throw new EpnError('eBay is rate-limiting reports right now. Try again in a minute.');
-    throw new EpnError(`eBay said ${r!.status}${why ? ': ' + why : ''}`);
+    throw new EpnError(`eBay said ${r!.status}${why ? ': ' + why : ''}`, r!.status);
   }
   let j: any;
   try { j = JSON.parse(text); } catch { throw new EpnError('eBay Partner Network sent something that isn\'t JSON.'); }
   // The wrapper isn't documented; accept a bare array or the first array found in the object.
   const list = Array.isArray(j) ? j : (j.Records || j.records || Object.values(j).find(Array.isArray) || []);
   return list as Record<string, unknown>[];
+}
+
+function tdr(sid: string, tok: string, from: string, to: string) {
+  return report(sid, tok, 'ebay_partner_transaction_detail', { DATE_TYPE: 'event_date', STATUS: 'all', START_DATE: from, END_DATE: to, CHECKOUT_SITE: '0' });
+}
+// A report this account isn't permitted to run (403) counts as missing, not as an error.
+async function optional(p: Promise<Record<string, unknown>[]>) {
+  try { return await p; } catch (e) { if (e instanceof EpnError && e.status === 403) return null; throw e; }
 }
 
 Deno.serve(async (req) => {
@@ -88,7 +96,7 @@ Deno.serve(async (req) => {
       const sid = String(body.sid || '').replace(/\s/g, ''), tok = String(body.token || '').replace(/\s/g, '');
       if (!sid || !tok) return reply({ error: 'Paste both the Account SID and the Auth Token.' }, 400);
       const day = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-      await report(sid, tok, 'ebay_partner_perf_by_day', { CAMPAIGN_ID: '0', CHECKOUT_SITE: '0', START_DATE: day(8), END_DATE: day(2) }); // test first
+      await tdr(sid, tok, day(8), day(2)); // test first
       await rpc('site_epn_put', { p_name: 'epn_account_sid', p_value: sid });
       await rpc('site_epn_put', { p_name: 'epn_auth_token', p_value: tok });
       return reply({ connected: true });
@@ -96,32 +104,33 @@ Deno.serve(async (req) => {
     if (body.action === 'report') {
       if (!connected) return reply({ connected: false });
       if (!okDay(body.from) || !okDay(body.to)) return reply({ error: 'Bad dates' }, 400);
-      const q = { CHECKOUT_SITE: '0', START_DATE: body.from, END_DATE: body.to };
-      const [days, camps] = await Promise.all([
-        report(s.epn_account_sid, s.epn_auth_token, 'ebay_partner_perf_by_day', { CAMPAIGN_ID: '0', ...q }),
-        report(s.epn_account_sid, s.epn_auth_token, 'ebay_partner_perf_by_campaign', q),
+      const sid = s.epn_account_sid, tok = s.epn_auth_token;
+      // Earnings, sales and campaigns come from the Transaction Detail Report (every account may run it).
+      // Clicks come from the performance reports, which some accounts aren't permitted to run: then clicks = null.
+      const [rows, perfDay, perfCamp] = await Promise.all([
+        tdr(sid, tok, body.from, body.to),
+        optional(report(sid, tok, 'ebay_partner_perf_by_day', { CAMPAIGN_ID: '0', CHECKOUT_SITE: '0', START_DATE: body.from, END_DATE: body.to })),
+        optional(report(sid, tok, 'ebay_partner_perf_by_campaign', { CHECKOUT_SITE: '0', START_DATE: body.from, END_DATE: body.to })),
       ]);
-      // Several checkout sites can share a day/campaign; add them up.
+      const hasClicks = perfDay !== null;
       const byDayMap = new Map<string, any>();
-      for (const r of days) {
-        const d = String(r.Date ?? r.DATE ?? '').slice(0, 10);
-        const o = byDayMap.get(d) || { date: d, clicks: 0, sales: 0, transactions: 0, earnings: 0 };
-        o.clicks += n(r.Clicks); o.sales += n(r.Sales); o.transactions += n(r.Transactions);
-        o.earnings += n(r.Earnings) + n(r.OtherEarnings);
-        byDayMap.set(d, o);
-      }
+      const dayRow = (d: string) => { let o = byDayMap.get(d); if (!o) { o = { date: d, clicks: hasClicks ? 0 : null, sales: 0, transactions: 0, earnings: 0 }; byDayMap.set(d, o); } return o; };
       const byCampMap = new Map<string, any>();
-      for (const r of camps) {
-        const id = String(r.CampaignId ?? r.CAMPAIGN_ID ?? '');
-        const o = byCampMap.get(id) || { id, name: CAMPAIGNS[id] || `Campaign ${id}`, impressions: 0, clicks: 0, sales: 0, transactions: 0, earnings: 0 };
-        o.impressions += n(r.Impressions); o.clicks += n(r.Clicks); o.sales += n(r.Sales);
-        o.transactions += n(r.Transactions); o.earnings += n(r.Earnings);
-        byCampMap.set(id, o);
+      const campRow = (id: string, nm?: string) => { let o = byCampMap.get(id); if (!o) { o = { id, name: CAMPAIGNS[id] || nm || `Campaign ${id}`, impressions: 0, clicks: perfCamp ? 0 : null, sales: 0, transactions: 0, earnings: 0 }; byCampMap.set(id, o); } return o; };
+      for (const r of rows) {
+        const d = String(r.EventDate ?? '').slice(0, 10);
+        if (!d) continue;
+        const e = n(r.Earnings), sa = n(r.Sales);
+        const o = dayRow(d); o.earnings += e; o.sales += sa; o.transactions += 1;
+        const c = campRow(String(r.CampaignId ?? ''), r.CampaignName as string); c.earnings += e; c.sales += sa; c.transactions += 1;
       }
-      const byDay = [...byDayMap.values()].filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date));
-      const byCampaign = [...byCampMap.values()].sort((a, b) => b.earnings - a.earnings || b.clicks - a.clicks);
-      const totals = byDay.reduce((t, x) => ({ clicks: t.clicks + x.clicks, sales: t.sales + x.sales, transactions: t.transactions + x.transactions, earnings: t.earnings + x.earnings }), { clicks: 0, sales: 0, transactions: 0, earnings: 0 });
-      (totals as any).impressions = byCampaign.reduce((a, x) => a + x.impressions, 0);
+      for (const r of perfDay || []) { const d = String(r.Date ?? '').slice(0, 10); if (d) dayRow(d).clicks += n(r.Clicks); }
+      for (const r of perfCamp || []) { const c = campRow(String(r.CampaignId ?? '')); c.clicks += n(r.Clicks); c.impressions += n(r.Impressions); }
+      const byDay = [...byDayMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+      const byCampaign = [...byCampMap.values()].filter((x) => x.id).sort((a, b) => b.earnings - a.earnings || (b.clicks || 0) - (a.clicks || 0));
+      const totals: any = { clicks: hasClicks ? 0 : null, sales: 0, transactions: 0, earnings: 0, impressions: perfCamp ? 0 : null };
+      for (const x of byDay) { totals.sales += x.sales; totals.transactions += x.transactions; totals.earnings += x.earnings; if (hasClicks) totals.clicks += x.clicks; }
+      if (perfCamp) totals.impressions = byCampaign.reduce((a, x) => a + x.impressions, 0);
       return reply({ connected: true, totals, byDay, byCampaign });
     }
     return reply({ error: 'Unknown action' }, 400);

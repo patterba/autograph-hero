@@ -781,15 +781,17 @@
     var t = d.totals || {};
     var grid = el('div', 'stats');
     stat(grid, money(t.earnings), 'Earnings');
-    stat(grid, num(t.clicks), 'Clicks' + (t.impressions ? ' · ' + num(t.impressions) + ' impressions' : ''));
-    stat(grid, money(t.clicks ? t.earnings / t.clicks : 0), 'EPC · earnings per click');
+    if (t.clicks != null) {
+      stat(grid, num(t.clicks), 'Clicks' + (t.impressions ? ' · ' + num(t.impressions) + ' impressions' : ''));
+      stat(grid, money(t.clicks ? t.earnings / t.clicks : 0), 'EPC · earnings per click');
+    }
     stat(grid, num(t.transactions), 'Sales · ' + money(t.sales) + ' sold');
     box.appendChild(grid);
     var cols = el('div', 'stat-cols');
-    if (!oneDay) cols.appendChild(topTable('Earnings by day', (d.byDay || []).slice().reverse(), [function (r) { return shortDay(r.date); }, function (r) { return money(r.earnings) + ' · ' + num(r.clicks) + ' clicks · ' + num(r.transactions) + ' sales'; }]));
-    cols.appendChild(topTable('Earnings by campaign', d.byCampaign || [], [function (r) { return r.name; }, function (r) { return money(r.earnings) + ' · ' + num(r.clicks) + ' clicks'; }]));
+    if (!oneDay) cols.appendChild(topTable('Earnings by day', (d.byDay || []).slice().reverse(), [function (r) { return shortDay(r.date); }, function (r) { return money(r.earnings) + (r.clicks != null ? ' · ' + num(r.clicks) + ' clicks' : '') + ' · ' + num(r.transactions) + ' sales'; }]));
+    cols.appendChild(topTable('Earnings by campaign', d.byCampaign || [], [function (r) { return r.name; }, function (r) { return money(r.earnings) + (r.clicks != null ? ' · ' + num(r.clicks) + ' clicks' : '') + ' · ' + num(r.transactions) + ' sales'; }]));
     box.appendChild(cols);
-    box.appendChild(el('p', 'muted small', 'From the EPN Reporting API (all checkout sites, earnings by event date). Sales can take a day or two to show up and can still be reversed by eBay.'));
+    box.appendChild(el('p', 'muted small', 'From the EPN Transaction Detail Report (all checkout sites and statuses, by sale date; clicks only when your EPN API access includes performance reports). Sales can take a day or two to show up and can still be reversed by eBay.'));
     box.appendChild(ebayForm(true));
   }
   function ebayForm(connected) {
