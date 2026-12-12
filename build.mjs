@@ -109,6 +109,8 @@ const ORIGIN = (process.env.SITE_ORIGIN || 'https://autographhero.com').replace(
 const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
 const BING_VERIFY = (process.env.BING_SITE_VERIFICATION || '').trim();
 // impact.com (affiliate network) site ownership check. Public code; IMPACT_SITE_VERIFICATION overrides.
+// impact.com text-segment check: plain text in the home page footer. IMPACT_TEXT_VERIFICATION overrides.
+const IMPACT_TEXT = (process.env.IMPACT_TEXT_VERIFICATION || '668d26ab-e667-4dde-bd04-babb9ce1dffd').trim();
 const IMPACT_VERIFY = (process.env.IMPACT_SITE_VERIFICATION || 'fd349ada-ad40-4870-befa-5821ac33e845').trim();
 // IndexNow (Bing, Yandex, Seznam, Naver): the build writes /<key>.txt and the publish workflow
 // sends changed URLs (scripts/indexnow.mjs). The key is public by design; it only proves the site
@@ -868,7 +870,7 @@ ${pathname === '/add/' || admin ? '' : `<div class="submit-bar" hidden>
   <p>Listings are gathered from promoter and shop websites and refreshed every week. Dates, prices and availability can change, so always confirm with the organizer before you order or travel.</p>
   <p class="small footer-links"><a href="${esc(link('/about/'))}">About</a><a href="${esc(link('/contact/'))}">Contact</a><a href="${esc(link('/faq/'))}">FAQ</a><a href="${esc(link('/articles/'))}">Articles</a><a href="${esc(link('/shows/'))}">Show Calendar</a><a href="${esc(link('/archive/'))}">Signing Archives</a><a href="${esc(link('/autographs/'))}">Signers A–Z</a><a href="${esc(link('/teams/'))}">Teams A–Z</a><a href="${esc(link('/colleges/'))}">College Teams</a><a href="${esc(link('/states/'))}">Signings by State</a><a href="${esc(link('/account/'))}" data-login-link data-login-short><span data-login-label>Log In</span></a><a href="${esc(link('/app/'))}">Get the App</a><a href="${esc(link('/terms/'))}">Terms</a><a href="${esc(link('/privacy/'))}">Privacy</a><a href="${esc(link('/photo-credits/'))}">Photo credits</a></p>
   <p class="mono small">Updated ${esc(longDate(TODAY))}</p>
-</footer>
+${IMPACT_TEXT && pathname === '/' ? `  <p class="mono small">Impact-Site-Verification: ${esc(IMPACT_TEXT)}</p>\n` : ''}</footer>
 ${script ? `<script src="${esc(asset('/assets/site.js'))}" defer></script>` : ''}
 ${forms ? `<script src="${esc(asset('/assets/forms.js'))}" defer></script>` : ''}
 ${captcha ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
