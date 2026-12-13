@@ -1,4 +1,4 @@
-// College team pages (/colleges/<slug>/): 50 popular schools in the SEC, Big Ten, Big 12 and ACC.
+// College team pages (/colleges/<slug>/): popular schools in the SEC, Big Ten, Big 12, ACC, Big East and Pac-12.
 // A signer belongs to a school when their Wikipedia article (public.signer_schools, filled by the
 // edge function signer-schools) shows it: the infobox college / alma mater / education field, a
 // "<Team> ... players" category (Alabama Crimson Tide football players) or "<School> alumni".
@@ -6,7 +6,7 @@
 // "Miami RedHawks" never count for Alabama, Texas or Miami.
 //   team: athletic name (also the page name); short: what infoboxes write in the college field;
 //   schools: the university's names, as Wikipedia titles them.
-export const CONFERENCES = ['SEC', 'Big Ten', 'Big 12', 'ACC'];
+export const CONFERENCES = ['SEC', 'Big Ten', 'Big 12', 'ACC', 'Big East', 'Pac-12'];
 export const COLLEGES = [
   // SEC
   { team: 'Alabama Crimson Tide', conf: 'SEC', short: ['Alabama'], schools: ['University of Alabama'] },
@@ -62,6 +62,28 @@ export const COLLEGES = [
   { team: 'Virginia Tech Hokies', conf: 'ACC', short: ['Virginia Tech'], schools: ['Virginia Tech', 'Virginia Polytechnic Institute and State University'] },
   { team: 'Stanford Cardinal', conf: 'ACC', short: ['Stanford'], schools: ['Stanford University'] },
   { team: 'NC State Wolfpack', conf: 'ACC', short: ['NC State', 'North Carolina State'], schools: ['North Carolina State University'] },
+  // Big East
+  { team: 'UConn Huskies', conf: 'Big East', short: ['UConn', 'Connecticut'], schools: ['University of Connecticut'] },
+  { team: 'Villanova Wildcats', conf: 'Big East', short: ['Villanova'], schools: ['Villanova University'] },
+  { team: 'Georgetown Hoyas', conf: 'Big East', short: ['Georgetown'], schools: ['Georgetown University'] },
+  { team: "St. John's Red Storm", conf: 'Big East', short: ["St. John's"], schools: ["St. John's University (New York City)", "St. John's University"] },
+  { team: 'Marquette Golden Eagles', conf: 'Big East', short: ['Marquette'], schools: ['Marquette University'] },
+  { team: 'Creighton Bluejays', conf: 'Big East', short: ['Creighton'], schools: ['Creighton University'] },
+  { team: 'Providence Friars', conf: 'Big East', short: ['Providence'], schools: ['Providence College'] },
+  { team: 'Seton Hall Pirates', conf: 'Big East', short: ['Seton Hall'], schools: ['Seton Hall University'] },
+  { team: 'Xavier Musketeers', conf: 'Big East', short: ['Xavier'], schools: ['Xavier University'] },
+  { team: 'Butler Bulldogs', conf: 'Big East', short: ['Butler'], schools: ['Butler University'] },
+  { team: 'DePaul Blue Demons', conf: 'Big East', short: ['DePaul'], schools: ['DePaul University'] },
+  // Pac-12 (the rebuilt conference from 2026)
+  { team: 'Washington State Cougars', conf: 'Pac-12', short: ['Washington State'], schools: ['Washington State University'] },
+  { team: 'Oregon State Beavers', conf: 'Pac-12', short: ['Oregon State'], schools: ['Oregon State University'] },
+  { team: 'Boise State Broncos', conf: 'Pac-12', short: ['Boise State'], schools: ['Boise State University'] },
+  { team: 'San Diego State Aztecs', conf: 'Pac-12', short: ['San Diego State'], schools: ['San Diego State University'] },
+  { team: 'Fresno State Bulldogs', conf: 'Pac-12', short: ['Fresno State'], schools: ['California State University, Fresno', 'Fresno State University'] },
+  { team: 'Colorado State Rams', conf: 'Pac-12', short: ['Colorado State'], schools: ['Colorado State University'] },
+  { team: 'Utah State Aggies', conf: 'Pac-12', short: ['Utah State'], schools: ['Utah State University'] },
+  { team: 'Texas State Bobcats', conf: 'Pac-12', short: ['Texas State'], schools: ['Texas State University'] },
+  { team: 'Gonzaga Bulldogs', conf: 'Pac-12', short: ['Gonzaga'], schools: ['Gonzaga University'] },
 ];
 
 const norm = (s) => String(s).normalize('NFKC').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();

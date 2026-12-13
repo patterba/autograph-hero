@@ -3011,12 +3011,12 @@ function collegesIndexPage(hubs) {
     trail: [['Home', '/'], ['Sports', categoryPath('Sports')], ['College', '/colleges/']],
     eyebrow: 'College · Team signings',
     h1: 'College Autograph Signings by School',
-    lede: `Autograph signings with former players, coaches and famous alumni of ${COLLEGES.length} SEC, Big Ten, Big 12 and ACC schools.${n ? ` ${esc(plural(n, 'signing'))} right now.${esc(nextLine(list))}` : ''} Pick your school below. <a href="${esc(link(categoryPath('Sports')))}">All sports</a> · ${LEAGUES.map((x) => `<a href="${esc(link(leaguePath(x)))}">${esc(x.name)}</a>`).join(' · ')}`,
+    lede: `Autograph signings with former players, coaches and famous alumni of ${COLLEGES.length} SEC, Big Ten, Big 12, ACC, Big East and Pac-12 schools.${n ? ` ${esc(plural(n, 'signing'))} right now.${esc(nextLine(list))}` : ''} Pick your school below. <a href="${esc(link(categoryPath('Sports')))}">All sports</a> · ${LEAGUES.map((x) => `<a href="${esc(link(leaguePath(x)))}">${esc(x.name)}</a>`).join(' · ')}`,
     adsFor: { key: 'College', name: 'College' },
     list,
     sections: collegeChips(hubs),
-    title: 'College Autograph Signings by School (SEC, Big Ten, Big 12, ACC)',
-    description: `Autograph signings with former players and alumni of ${COLLEGES.length} college programs: Alabama, Ohio State, Texas, Michigan, Georgia and more. Dates, prices and order deadlines.`,
+    title: 'College Autograph Signings by School (SEC, Big Ten, Big 12, ACC, Big East, Pac-12)',
+    description: `Autograph signings with former players and alumni of ${COLLEGES.length} college programs: Alabama, Ohio State, Texas, Michigan, UConn, Boise State and more. Dates, prices and order deadlines.`,
   });
 }
 function collegePage(c, hubs) {
