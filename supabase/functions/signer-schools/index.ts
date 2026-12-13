@@ -1,6 +1,6 @@
 // signer-schools: finds the schools each signer attended on Wikipedia and saves them, raw, in
 // public.signer_schools (items = infobox college / alma mater / education values, cats = categories
-// ending in "players", "alumni" or "coaches"). build.mjs matches them to the college list in colleges.mjs,
+// (all visible ones except birth/death/living)). build.mjs matches them to the college list in colleges.mjs,
 // so the list can change without re-reading Wikipedia.
 // POST with header x-cron-secret (Vault 'weekly_alerts_secret'). Body: {} = next batch of signers with no row;
 // {"names": ["..."]} = just these (re-checked); {"limit": N}; {"dry": true} = don't save.
@@ -48,7 +48,7 @@ async function lookup(name: string, title: string) {
   if (!p || p.missing || p.invalid) return { name, wikipedia_title: null, items: [], cats: [], status: "missing" };
   if (p.pageprops && "disambiguation" in p.pageprops) return { name, wikipedia_title: p.title, items: [], cats: [], status: "missing" };
   const text = p.revisions?.[0]?.slots?.main?.content || "";
-  const cats = (p.categories || []).map((c: { title: string }) => c.title.replace(/^Category:/, "")).filter((c: string) => /(players|alumni|coaches|athletes|people)$/i.test(c));
+  const cats = (p.categories || []).map((c: { title: string }) => c.title.replace(/^Category:/, "")).filter((c: string) => !/^(living people|\d{4} births|.*deaths)$/i.test(c));
   return { name, wikipedia_title: p.title, items: fieldItems(text.slice(0, 20000)), cats, status: "ok" };
 }
 
@@ -69,6 +69,11 @@ Deno.serve(async (req) => {
     const all = new Set<string>();
     for (const row of s || []) for (const n of row.athlete_names || []) if (typeof n === "string" && n.trim() && !done.has(n.trim().toLowerCase())) all.add(n.trim());
     names = [...all];
+    // Then re-check rows saved before every category was kept (v < 2), for the wrestling / MMA pages.
+    if (names.length < limit) {
+      const old = await db(`signer_schools?select=name&v=lt.2&limit=${limit - names.length}`).then((r) => (r.ok ? r.json() : []));
+      names.push(...(old || []).map((x: { name: string }) => x.name));
+    }
   }
   names = names.slice(0, limit);
   if (!names.length) return json(200, { checked: 0 });
@@ -87,7 +92,7 @@ Deno.serve(async (req) => {
     try { rows.push(await lookup(n, known.get(n.toLowerCase()) || n)); }
     catch (e) { rows.push({ name: n, wikipedia_title: null, items: [], cats: [], status: "error", note: String(e) }); }
   }
-  const save = rows.filter((r) => r.status !== "error").map(({ note: _n, ...r }: any) => ({ ...r, checked_at: new Date().toISOString() }));
+  const save = rows.filter((r) => r.status !== "error").map(({ note: _n, ...r }: any) => ({ ...r, checked_at: new Date().toISOString(), v: 2 }));
   if (!body.dry && save.length) {
     const w = await db("signer_schools?on_conflict=name", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(save) });
     if (!w.ok) return json(500, { error: await w.text() });

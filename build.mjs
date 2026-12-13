@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { RARE_SIGNERS } from './rare-signers.mjs';
 import { findShows, MIN_GUESTS } from './shows.mjs';
 import { COLLEGES, CONFERENCES, collegesFor } from './colleges.mjs';
+import { PROMOTIONS, promotionsFor } from './promotions.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'dist');
@@ -266,7 +267,8 @@ async function writeBuildInfo(rows) {
 }
 
 // Schools each signer went to (public.signer_schools, filled from Wikipedia by the edge function
-// signer-schools), matched to the 50 colleges in colleges.mjs. Name (lowercase) -> [college].
+// signer-schools), matched to the colleges in colleges.mjs and the wrestling/MMA promotions in promotions.mjs
+// (from the article's categories). Name (lowercase) -> { colleges, promos }.
 async function loadSchools() {
   const out = new Map();
   try {
@@ -274,8 +276,10 @@ async function loadSchools() {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/signer_schools?${qs}`, { headers: { apikey: READ_KEY } });
     if (!res.ok) throw new Error(`Supabase returned ${res.status}`);
     for (const r of await res.json()) {
-      const cs = typeof r?.name === 'string' ? collegesFor(r) : [];
-      if (cs.length) out.set(r.name.trim().toLowerCase(), cs);
+      if (typeof r?.name !== 'string') continue;
+      const colleges = collegesFor(r);
+      const promos = promotionsFor(r);
+      if (colleges.length || promos.length) out.set(r.name.trim().toLowerCase(), { colleges, promos });
     }
   } catch (err) {
     console.warn(`Could not load signer schools (${err.message}); building college pages without them.`);
@@ -2613,7 +2617,9 @@ const franchises = (names) => [...new Set(names.flatMap((n) => [n, FRANCHISE_OF[
 function buildHubs(list, athletes, archive = [], schools = new Map()) {
   const signers = new Map();
   const colleges = new Map(COLLEGES.map((c) => [slugify(c.team), { ...c, slug: slugify(c.team), name: c.team, list: [], past: [], signers: new Set() }]));
-  const collegesOf = (n) => (schools.get(String(n).trim().toLowerCase()) || []).map((c) => colleges.get(slugify(c.team)));
+  const collegesOf = (n) => (schools.get(String(n).trim().toLowerCase())?.colleges || []).map((c) => colleges.get(slugify(c.team)));
+  const promos = new Map(PROMOTIONS.map((p) => [p.key, { ...p, slug: slugify(p.key), list: [], past: [], signers: new Set() }]));
+  const promosOf = (n) => (schools.get(String(n).trim().toLowerCase())?.promos || []).map((p) => promos.get(p.key));
   const teams = new Map();
   const sports = new Map();
   const states = new Map();
@@ -2653,16 +2659,20 @@ function buildHubs(list, athletes, archive = [], schools = new Map()) {
     if (s.sport) sport(s.sport)?.list.push(s);
     if (!s.mailOnly) state(s.state)?.list.push(s);
     for (const c of new Set(s.names.flatMap(collegesOf))) c.list.push(s);
+    for (const p of new Set(s.names.flatMap(promosOf))) p.list.push(s);
   }
   for (const s of archive) {
     for (const n of new Set(s.names)) signer(n, s.sport)?.past.push(s);
     for (const t of franchises(s.teams)) team(t)?.past.push(s);
     if (!s.mailOnly) state(s.state)?.past.push(s);
     for (const c of new Set(s.names.flatMap(collegesOf))) c.past.push(s);
+    for (const p of new Set(s.names.flatMap(promosOf))) p.past.push(s);
   }
   for (const h of signers.values()) {
     h.colleges = collegesOf(h.name);
     for (const c of h.colleges) c.signers.add(h);
+    h.promos = promosOf(h.name);
+    for (const p of h.promos) p.signers.add(h);
     const { teams: ts, primary } = teamsFor([h.name], h.sport, athletes);
     h.allTeams = ts;
     h.teams = ts.map((t) => team(t)).filter(Boolean);
@@ -2681,7 +2691,7 @@ function buildHubs(list, athletes, archive = [], schools = new Map()) {
   for (const st of states.values()) {
     st.signers = new Set(st.list.flatMap((s) => s.names.map((n) => signers.get(slugify(n))).filter(Boolean)));
   }
-  return { signers, teams, sports, states, colleges };
+  return { signers, teams, sports, states, colleges, promos };
 }
 
 const byName = (a, b) => a.name.localeCompare(b.name);
@@ -2888,6 +2898,7 @@ function signerPage(h) {
     sections: [
       { title: h.teams.length === 1 ? 'Team' : 'Teams', items: h.teams, path: (t) => teamPath(t.slug) },
       { title: 'College', items: h.colleges || [], path: (c) => collegePath(c.slug) },
+      { title: (h.promos || []).length === 1 ? 'Promotion' : 'Promotions', items: h.promos || [], path: (p) => promoPath(p) },
       related.length ? { title: `More ${h.primary.name} signers`, items: related, path: (o) => signerPath(o.slug) } : null,
     ],
     title: `${h.name} Autograph Signings ${THIS_YEAR}${n ? ` (${n} upcoming)` : ''}`,
@@ -2917,6 +2928,8 @@ function leagueButtons(hubs) {
     const n = leagueList(lg, hubs).length;
     return `<li><a class="league-btn" href="${esc(link(leaguePath(lg)))}"><span class="league-name">${esc(lg.name)}</span><span class="league-sub">${esc(`${lg.teams.length} teams`)}${n ? ` · ${n} upcoming` : ''}</span></a></li>`;
   }).join('')}<li><a class="league-btn" href="${esc(link('/colleges/'))}"><span class="league-name">College</span><span class="league-sub">${esc(`${COLLEGES.length} schools`)}${collegeList(hubs).length ? ` · ${collegeList(hubs).length} upcoming` : ''}</span></a></li></ul>
+  <div class="section-head more-sports-head"><h2>Wrestling &amp; MMA</h2></div>
+  <ul class="league-btns">${[...hubs.promos.values()].map((p) => `<li><a class="league-btn" href="${esc(link(promoPath(p)))}"><span class="league-name">${esc(p.name)}</span><span class="league-sub">${esc(p.group)}${p.list.length ? ` · ${p.list.length} upcoming` : ''}</span></a></li>`).join('')}</ul>
 </section>`;
 }
 
@@ -2987,6 +3000,38 @@ function leaguePage(lg, hubs) {
     sections: [{ title: `All ${lg.name} team pages`, items: current, path: (t) => teamPath(t.slug) }, { title: 'Former team names', items: former, path: (t) => teamPath(t.slug) }],
     title: `${lg.name} Autograph Signings by Team`,
     description: `${lg.name} autograph signings for all ${lg.teams.length} teams${n ? `: ${n} upcoming` : ''}. Pick your team to see signings with current and former players, with dates, prices and order deadlines.`,
+  });
+}
+
+// ---------- Wrestling and MMA promotions (/categories/sports/<wwe|aew|tna|ufc|pfl|one>/) ----------
+// Current and former roster both count (from Wikipedia categories; see promotions.mjs).
+const promoPath = (p) => `/categories/sports/${p.slug}/`;
+function promoPage(p, hubs) {
+  const n = p.list.length;
+  const people = [...p.signers].sort(byName);
+  const others = [...hubs.promos.values()].filter((x) => x !== p);
+  const who = p.group === 'MMA' ? 'fighters' : 'wrestlers';
+  return hubPage({
+    indexed: true,
+    pathname: promoPath(p),
+    trail: [['Home', '/'], ['Sports', categoryPath('Sports')], [p.name, promoPath(p)]],
+    eyebrow: `${p.group} · ${p.long}`,
+    h1: `${p.name} Autograph Signings`,
+    lede: (n
+      ? `${esc(plural(n, 'signing'))} with current and former ${esc(p.name)} ${who} (${esc(typeMix(p.list))}).${esc(nextLine(p.list))}`
+      : `No signings with current or former ${esc(p.name)} ${who} are listed right now.`)
+      + ` <a href="${esc(link(categoryPath('Sports')))}">All sports</a> · ${others.map((x) => `<a href="${esc(link(promoPath(x)))}">${esc(x.name)}</a>`).join(' · ')}`,
+    favorite: null,
+    adsFor: { key: p.key, name: p.name },
+    list: p.list,
+    past: p.past,
+    pastLimit: 5,
+    pastTitle: `Last ${Math.min(5, p.past.length)} ${p.name} signing${Math.min(5, p.past.length) === 1 ? '' : 's'}`,
+    sections: [{ title: `${p.name} ${who}`, items: people, path: (o) => signerPath(o.slug) }],
+    title: `${p.name} Autograph Signings${n ? ` (${n} upcoming)` : ''}`,
+    description: n
+      ? `Upcoming autograph signings with current and former ${p.name} ${who}: ${people.filter((x) => x.list.length).slice(0, 4).map((x) => x.name).join(', ')}. Dates, prices and order deadlines.`
+      : `Autograph signings with current and former ${p.name} ${who}, with dates, prices and order deadlines.`,
   });
 }
 
@@ -3384,6 +3429,7 @@ async function main() {
   for (const c of CATEGORIES) await put(`categories/${slugify(c)}/index.html`, categoryPage(c, list.filter((s) => s.category === c), hubs));
   for (const lg of LEAGUES) await put(`categories/sports/${slugify(lg.key)}/index.html`, leaguePage(lg, hubs));
   await put('colleges/index.html', collegesIndexPage(hubs));
+  for (const p of hubs.promos.values()) await put(`categories/sports/${p.slug}/index.html`, promoPage(p, hubs));
   for (const c of hubs.colleges.values()) await put(`colleges/${c.slug}/index.html`, collegePage(c, hubs));
   const mailIn = list.filter((s) => s.mailIn).length;
   for (const st of hubs.states.values()) await put(`states/${st.slug}/index.html`, statePage(st, hubs.states, mailIn));
@@ -3441,6 +3487,7 @@ async function main() {
     ...live(hubs.sports).map((sp) => [sportPath(sp.name), newest(sp.list)]),
     ...LEAGUES.map((lg) => [leaguePath(lg), newest(leagueList(lg, hubs))]),
     ['/colleges/', newest(collegeList(hubs))],
+    ...[...hubs.promos.values()].map((p) => [promoPath(p), newest(p.list, p.past)]),
     ...[...hubs.colleges.values()].map((c) => [collegePath(c.slug), newest(c.list, c.past)]),
     ...CATEGORIES.map((c) => list.filter((s) => s.category === c)).filter((l) => l.length).map((l) => [categoryPath(l[0].category), newest(l)]),
     ...[...hubs.signers.values()].filter((h) => h.list.length || h.past.length || RARE_BY_SLUG.has(h.slug)).map((h) => [signerPath(h.slug), newest(h.list, h.past)]),
