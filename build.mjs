@@ -77,7 +77,7 @@ const GA_ID = process.env.GA === 'off' ? '' : (process.env.GA_ID || 'G-7S9BGTPL8
 // Google's scripts (Analytics + AdSense) load late: on the visitor's first scroll/tap/key, or 3 s after
 // the page has loaded, whichever comes first, so they don't hold up the first paint on phones.
 // Ad pushes made before then wait in the adsbygoogle queue. `ahLate(src, attrs)` queues one script.
-const LATE_LOADER = `<script>(function(){var q=[],done=0;window.ahLate=function(src,co){q.push([src,co]);if(done)go()};function go(){done=1;q.splice(0).forEach(function(x){var e=document.createElement('script');e.async=true;e.src=x[0];if(x[1])e.crossOrigin='anonymous';document.head.appendChild(e)});}function start(){if(done)return;['scroll','pointerdown','keydown','touchstart'].forEach(function(t){removeEventListener(t,start,{passive:true})});go();}['scroll','pointerdown','keydown','touchstart'].forEach(function(t){addEventListener(t,start,{passive:true,once:true})});addEventListener('load',function(){setTimeout(start,3000)});})();</script>`;
+const LATE_LOADER = `<script>(function(){var q=[],done=0;window.ahLate=function(src,co,at){q.push([src,co,at]);if(done)go()};function go(){done=1;q.splice(0).forEach(function(x){var e=document.createElement('script');e.async=true;if(x[1])e.crossOrigin='anonymous';if(x[2])for(var k in x[2])e.setAttribute(k,x[2][k]);e.src=x[0];document.head.appendChild(e)});}function start(){if(done)return;['scroll','pointerdown','keydown','touchstart'].forEach(function(t){removeEventListener(t,start,{passive:true})});go();}['scroll','pointerdown','keydown','touchstart'].forEach(function(t){addEventListener(t,start,{passive:true,once:true})});addEventListener('load',function(){setTimeout(start,3000)});})();</script>`;
 const GA_SCRIPT = GA_ID ? `<script>ahLate('https://www.googletagmanager.com/gtm.js?id=${GA_ID}');</script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -545,7 +545,7 @@ function photo(s, cls = '', id = '') {
   const tile = `<div class="photo-tile" aria-hidden="true"><span class="photo-tile-role"><span class="slash">/</span>${esc(profession(s))}</span><span class="photo-tile-name">${esc(s.name)}</span></div>`;
   // The whole photo is shown (nothing cropped off), over a blurred copy of itself that fills the box.
   const img = s.photo
-    ? `<img class="photo-bg" src="${esc(resized(s.photo.url, 64))}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><img${id ? ` id="${id}"` : ''} src="${esc(resized(s.photo.url, id ? 900 : 600))}" data-orig="${esc(s.photo.url)}"${s.photoFallback ? ` data-fallback="${esc(s.photoFallback.url)}"` : ''} alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('has-img')" onerror="ahPhoto(this)">`
+    ? `<img class="photo-bg" src="${esc(resized(s.photo.url, 64))}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><img${id ? ` id="${id}"` : ''} src="${esc(resized(s.photo.url, id ? 900 : 600))}"${!id && RESIZE_ON && /^https?:\/\//i.test(s.photo.url) ? ` srcset="${esc(`${resized(s.photo.url, 320)} 320w, ${resized(s.photo.url, 450)} 450w, ${resized(s.photo.url, 600)} 600w`)}" sizes="(max-width: 560px) 92vw, (max-width: 880px) 46vw, (max-width: 1180px) 31vw, 300px"` : ''} data-orig="${esc(s.photo.url)}"${s.photoFallback ? ` data-fallback="${esc(s.photoFallback.url)}"` : ''} alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('has-img')" onerror="ahPhoto(this)">`
     : '';
   return `<div class="photo ${cls}">${tile}${img}</div>`;
 }
@@ -879,7 +879,7 @@ ${remind ? `<script src="${esc(asset('/assets/remind.js'))}" defer></script>` : 
 ${myfeed ? `<script src="${esc(asset('/assets/myfeed.js'))}" defer></script>` : ''}
 ${admin ? `<script src="${esc(asset('/assets/admin.js'))}" defer></script>` : `<script src="${esc(asset('/assets/app.js'))}" defer></script>`}
 ${COUNT_VISITS && !admin && !NOINDEX ? `<script>${visitScript()}</script>` : ''}
-${CF_ANALYTICS_TOKEN && !admin ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${esc(JSON.stringify({ token: CF_ANALYTICS_TOKEN }))}"></script>` : ''}
+${CF_ANALYTICS_TOKEN && !admin ? `<script>ahLate('https://static.cloudflareinsights.com/beacon.min.js',0,${JSON.stringify({ 'data-cf-beacon': JSON.stringify({ token: CF_ANALYTICS_TOKEN }) }).replace(/</g, '\\u003c')});</script>` : ''}
 </body>
 </html>
 `;
