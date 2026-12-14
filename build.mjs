@@ -1416,7 +1416,7 @@ function lastSignedText(p) {
 // an AdSense 300x250 beside it. The eBay ads are iframes from epnt.ebay.com/placement with the search words in
 // `k`, so each page targets its own signer; cpid = the league's or category's EPN campaign (LEAGUE_EBAY notes).
 const EBAY_SIGNING_ON = true; // every signing page (tested on 247 Jerry Rice first, approved 2026-11-17)
-const EBAY_CAMPAIGN = { NFL: '5339249901', MLB: '5339250072', NBA: '5339250074', NHL: '5339250075', Entertainment: '5339250312', Musicians: '5339250313', Authors: '5339250314', Artists: '5339250315' };
+const EBAY_CAMPAIGN = { NFL: '5339249901', MLB: '5339250072', NBA: '5339250074', NHL: '5339250075', WNBA: '5339282141', Entertainment: '5339250312', Musicians: '5339250313', Authors: '5339250314', Artists: '5339250315' };
 const SPORT_LEAGUE = { football: 'NFL', baseball: 'MLB', basketball: 'NBA', hockey: 'NHL' };
 const EBAY_AUTOGRAPH_CAT = { NFL: '27274', MLB: '27259', NBA: '27267', NHL: '27283' }; // Autographs-Original > league
 const EBAY_SPORTS_CARDS_CAT = '212'; // Sports Mem, Cards & Fan Shop > Sports Trading Cards
@@ -2958,6 +2958,7 @@ const LEAGUE_EBAY = {
   MLB: 'fff6d0c20efb3159606cb5ff', // campaign MLB Events 5339250072
   NBA: 'fff6d120c9a45822dd175067', // campaign NBA Events 5339250074
   NHL: 'fff6d16deb198c627b8f811d', // campaign NHL Events 5339250075
+  WNBA: '001e0da2e89c396463d11100', // campaign WNBA Events 5339282141, "WNBA autograph signed", Autographs-Original > Basketball-WNBA
   Entertainment: 'fff70db9eb198c627b8f811f', // campaign Entertainment Events 5339250312, "celebrity autograph signed", Entertainment Memorabilia > Autographs-Original
   Musicians: 'fff70e012cd63c66f9f1d7c5', // campaign Musicians Events 5339250313, "signed album autograph", Music Memorabilia
   Authors: 'fff70e47289aa126f8cfda23', // campaign Authors Events 5339250314, "signed book author", Books & Magazines > Books
