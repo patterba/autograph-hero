@@ -219,6 +219,10 @@ const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).re
 const mdy = (s) => fmt(s, { month: 'short', day: 'numeric', year: 'numeric' });
 // Asset links carry a short hash of the file, so browsers and the host's cache
 // fetch the new CSS/JS as soon as it changes instead of keeping an old copy.
+// Speed (2026-12-14): site.css is inlined into every page so it no longer blocks the first paint
+// (Lighthouse "render-blocking requests"). Comments and extra whitespace are stripped; CSS=link goes back to the file.
+const INLINE_CSS = process.env.CSS === 'link' ? '' : readFileSync(path.join(ROOT, '/assets/site.css'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}').replace(/<\/style/gi, '<\\/style').trim();
 const asset = (p) => {
   const v = createHash('sha1').update(readFileSync(path.join(ROOT, p))).digest('hex').slice(0, 8);
   return `${link(p)}?v=${v}`;
@@ -612,7 +616,7 @@ function adCard(slot) {
   return `<div class="card card-ad card-ad-full" aria-label="Advertisement">
   <div class="card-photo ad-box"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins></div>
   <div class="card-body"><div class="eyebrow">Advertisement</div><h3>Sponsored</h3></div>
-  <script>(function(){var c=document.currentScript.parentNode,b=c.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=W>=260?[300,250]:[250,250];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({element:i});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))c.hidden=true;},15000);}function near(){if(!('IntersectionObserver' in window))return go();var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go();}},{rootMargin:'800px 0px'});o.observe(c);}if(document.readyState==='complete')near();else addEventListener('load',near);})();</script>
+  <script>(function(){var c=document.currentScript.parentNode,b=c.querySelector('.ad-box'),i=b.querySelector('ins'),n=0;function go(){if(!b.clientWidth||!b.clientHeight){if(++n<600)requestAnimationFrame(go);return;}var W=b.clientWidth,H=b.clientHeight,z=W>=260?[300,250]:[250,250];i.style.display='inline-block';i.style.width=z[0]+'px';i.style.height=z[1]+'px';(adsbygoogle=window.adsbygoogle||[]).push({element:i});setTimeout(function(){if(i.getAttribute('data-ad-status')!=='filled'&&!i.querySelector('iframe'))c.classList.add('ad-empty');},15000);}function near(){if(!('IntersectionObserver' in window))return go();var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go();}},{rootMargin:'800px 0px'});o.observe(c);}if(document.readyState==='complete')near();else addEventListener('load',near);})();</script>
 </div>`;
 }
 
@@ -826,7 +830,7 @@ ${hidden ? '' : ld.filter(Boolean).map(jsonLd).join('\n')}
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="${esc(asset('/assets/site.css'))}">
+${INLINE_CSS ? `<style>${INLINE_CSS}</style>` : `<link rel="stylesheet" href="${esc(asset('/assets/site.css'))}">`}
 <link rel="icon" type="image/svg+xml" href="${esc(asset('/assets/logo.svg'))}">
 ${admin ? '' : appHead()}
 ${PHOTO_SCRIPT}

@@ -157,7 +157,8 @@ h1, h2, h3, p { margin: 0; }
 /* Native look: a photo-sized box on top holding a 300x250 near its top, then the card text like other cards. */
 .card-ad-full .ad-box { aspect-ratio: 4 / 3; min-height: 266px; align-items: flex-start; padding-top: 8px; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
 .card-ad-full .ad-box .adsbygoogle { max-width: none; max-height: none; flex: 0 0 auto; }
-.card.card-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+/* CLS (2026-12-14): empty ad slots keep their space instead of collapsing; collapsing moved the page under real visitors (field CLS 0.35). */
+.card-ad ins[data-ad-status="unfilled"], .card-ad.ad-empty ins { visibility: hidden; }
 .card { display: flex; flex-direction: column; background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--ink); transition: transform 0.12s ease, box-shadow 0.12s ease; }
 .card:hover { color: var(--ink); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
 .card-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
@@ -725,7 +726,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .sig-ad { flex: 0 0 auto; width: 300px; height: 236px; overflow: hidden; background: #fff; border: 1px solid var(--ink); border-radius: 12px; }
 .sig-ad-box iframe { display: block; width: 300px; height: 250px; border: 0; }
 .sig-ad-google { height: 252px; display: flex; align-items: center; justify-content: center; }
-.sig-ad-google:has(ins[data-ad-status="unfilled"]) { display: none; }
+.sig-ad-google ins[data-ad-status="unfilled"] { visibility: hidden; }
 @media (max-width: 699px) {
   .sig-ads { justify-content: center; }
   .sig-ad-google { display: none; }
@@ -735,7 +736,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .article-ad { width: 100%; max-width: 72ch; min-width: 0; margin: 18px 0; min-height: 100px; overflow: hidden; }
 .article-ad .adsbygoogle, .article-ad iframe { max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; left: 0 !important; }
 .article-ad-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #888); margin-bottom: 4px; }
-.article-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+.article-ad ins[data-ad-status="unfilled"] { visibility: hidden; }
 
 /* Rare signers (rare-signers.mjs): status box, how-to and FAQ on their signer pages */
 .rare-signer { max-width: 760px; }
@@ -753,15 +754,15 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .article-body .article-table th { font-weight: 700; }
 
 /* Top leaderboard experiment (728x90 under the header; hidden on phones) */
-.top-ad { display: flex; justify-content: center; padding: 12px 16px 0; min-height: 90px; }
-.top-ad .adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
-.top-ad:has(.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+.top-ad { display: flex; justify-content: center; padding: 12px 16px 0; height: 102px; overflow: hidden; }
+.top-ad .adsbygoogle[data-ad-status="unfilled"] { visibility: hidden; }
 .top-ad-mob { display: none !important; }
 .top-ad-home .top-ad-desk { display: none !important; }
 @media (max-width: 1001px) { .top-ad-home .top-ad-wide { display: none !important; } .top-ad-home .top-ad-desk { display: inline-block !important; } }
-.top-ad.feed-ad { padding: 0 !important; margin-top: clamp(40px, 5.5vw, 80px) !important; min-height: 0; } /* same as .band's bottom padding, so the banner sits centered between the cards and the line */
+.top-ad.feed-ad { padding: 0 !important; margin-top: clamp(40px, 5.5vw, 80px) !important; height: 90px; } /* same as .band's bottom padding, so the banner sits centered between the cards and the line */
 @media (max-width: 759px) {
-  .top-ad { min-height: 50px; padding-top: 10px; }
+  .top-ad { height: 60px; padding-top: 10px; }
+  .top-ad.feed-ad { height: 50px; }
   .top-ad-desk { display: none !important; }
   .top-ad-mob { display: inline-block !important; }
   .top-ad.feed-ad { margin-top: 40px !important; }
