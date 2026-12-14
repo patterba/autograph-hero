@@ -322,6 +322,7 @@ const LEAGUES = [
   { key: 'MLB', name: 'MLB', long: 'baseball', teams: ['Arizona Diamondbacks', 'Athletics', 'Atlanta Braves', 'Baltimore Orioles', 'Boston Red Sox', 'Chicago Cubs', 'Chicago White Sox', 'Cincinnati Reds', 'Cleveland Guardians', 'Colorado Rockies', 'Detroit Tigers', 'Houston Astros', 'Kansas City Royals', 'Los Angeles Angels', 'Los Angeles Dodgers', 'Miami Marlins', 'Milwaukee Brewers', 'Minnesota Twins', 'New York Mets', 'New York Yankees', 'Philadelphia Phillies', 'Pittsburgh Pirates', 'San Diego Padres', 'San Francisco Giants', 'Seattle Mariners', 'St. Louis Cardinals', 'Tampa Bay Rays', 'Texas Rangers', 'Toronto Blue Jays', 'Washington Nationals'] },
   { key: 'NBA', name: 'NBA', long: 'basketball', teams: ['Atlanta Hawks', 'Boston Celtics', 'Brooklyn Nets', 'Charlotte Hornets', 'Chicago Bulls', 'Cleveland Cavaliers', 'Dallas Mavericks', 'Denver Nuggets', 'Detroit Pistons', 'Golden State Warriors', 'Houston Rockets', 'Indiana Pacers', 'Los Angeles Clippers', 'Los Angeles Lakers', 'Memphis Grizzlies', 'Miami Heat', 'Milwaukee Bucks', 'Minnesota Timberwolves', 'New Orleans Pelicans', 'New York Knicks', 'Oklahoma City Thunder', 'Orlando Magic', 'Philadelphia 76ers', 'Phoenix Suns', 'Portland Trail Blazers', 'Sacramento Kings', 'San Antonio Spurs', 'Toronto Raptors', 'Utah Jazz', 'Washington Wizards'] },
   { key: 'NHL', name: 'NHL', long: 'hockey', teams: ['Anaheim Ducks', 'Boston Bruins', 'Buffalo Sabres', 'Calgary Flames', 'Carolina Hurricanes', 'Chicago Blackhawks', 'Colorado Avalanche', 'Columbus Blue Jackets', 'Dallas Stars', 'Detroit Red Wings', 'Edmonton Oilers', 'Florida Panthers', 'Los Angeles Kings', 'Minnesota Wild', 'Montreal Canadiens', 'Nashville Predators', 'New Jersey Devils', 'New York Islanders', 'New York Rangers', 'Ottawa Senators', 'Philadelphia Flyers', 'Pittsburgh Penguins', 'San Jose Sharks', 'Seattle Kraken', 'St. Louis Blues', 'Tampa Bay Lightning', 'Toronto Maple Leafs', 'Utah Mammoth', 'Vancouver Canucks', 'Vegas Golden Knights', 'Washington Capitals', 'Winnipeg Jets'] },
+  { key: 'WNBA', name: 'WNBA', long: 'basketball', teams: ['Atlanta Dream', 'Chicago Sky', 'Connecticut Sun', 'Dallas Wings', 'Golden State Valkyries', 'Indiana Fever', 'Las Vegas Aces', 'Los Angeles Sparks', 'Minnesota Lynx', 'New York Liberty', 'Phoenix Mercury', 'Portland Fire', 'Seattle Storm', 'Toronto Tempo', 'Washington Mystics'] },
 ];
 // Former names -> today's franchise, so an Oakland Raiders great also shows on the Las Vegas Raiders page.
 const FRANCHISE_OF = {
@@ -339,6 +340,8 @@ const FRANCHISE_OF = {
   'Mighty Ducks of Anaheim': 'Anaheim Ducks', 'Hartford Whalers': 'Carolina Hurricanes', 'Quebec Nordiques': 'Colorado Avalanche', 'Minnesota North Stars': 'Dallas Stars',
   'Atlanta Thrashers': 'Winnipeg Jets', 'Atlanta Flames': 'Calgary Flames', 'Kansas City Scouts': 'New Jersey Devils', 'Colorado Rockies (NHL)': 'New Jersey Devils',
   'Phoenix Coyotes': 'Utah Mammoth', 'Arizona Coyotes': 'Utah Mammoth',
+  'San Antonio Stars': 'Las Vegas Aces', 'San Antonio Silver Stars': 'Las Vegas Aces', 'Utah Starzz': 'Las Vegas Aces',
+  'Detroit Shock': 'Dallas Wings', 'Tulsa Shock': 'Dallas Wings', 'Orlando Miracle': 'Connecticut Sun',
 };
 const leaguePath = (lg) => `/categories/sports/${slugify(lg.key)}/`;
 // Team name -> league key, from the lists above and from signers' Wikipedia teams (old names like
@@ -2920,7 +2923,7 @@ function leagueList(lg, hubs) {
   return list.sort((a, b) => a.sortDate.localeCompare(b.sortDate) || a.id - b.id);
 }
 
-// NFL / MLB / NBA / NHL buttons on the Sports category page; each opens its league page.
+// NFL / MLB / NBA / NHL / WNBA buttons on the Sports category page; each opens its league page.
 function leagueButtons(hubs) {
   return `<section class="band band-tight league-pick">
   <div class="section-head"><h2>Browse by league</h2></div>
