@@ -1475,11 +1475,13 @@ function signingEbay(s) {
   const league = athlete ? SPORT_LEAGUE[(s.sport || '').toLowerCase()] : null;
   const cpid = EBAY_CAMPAIGN[league] || EBAY_CAMPAIGN[s.category] || EBAY_CAMPAIGN.Entertainment;
   const frame = (src, w, h, title, lazy = true) => `<iframe src="${esc(src)}" width="${w}" height="${h}" scrolling="no"${lazy ? ' loading="lazy"' : ''} title="${esc(title)}"></iframe>`;
-  const fit = (box, w, h) => `<script>(function(){var b=document.currentScript.parentNode.querySelector('${box}'),f=b.firstElementChild;function fit(){var s=Math.min(1,b.clientWidth/${w});f.style.transform='scale('+s+')';b.style.height=(${h}*s)+'px';}fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(b);else addEventListener('resize',fit);})();</script>`;
+  // Top banner: under 700px it is laid out just wide enough for whole items (112px each, min 3) instead of
+  // shrinking all 8, so phones get 3 big photos, none cut off. 200px tall there trims eBay's blank bottom.
+  const fitTop = `<script>(function(){var b=document.currentScript.parentNode.querySelector('.ebay-wide'),f=b.firstElementChild;function fit(){var c=b.clientWidth,p=c<700,w=p?112*Math.max(3,Math.floor((c-12)/112))+12:900,s=p?c/w:Math.min(1,c/900);f.style.width=w+'px';f.style.transform='scale('+s+')';b.style.height=((p?200:220)*s)+'px';}fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(b);else addEventListener('resize',fit);})();</script>`;
   const pick = (layout, def) => (s.ebayWords ? s.ebayWords[layout] : def);
   const topPick = pick('900x220', `${name} autograph`), boxPick = pick('300x250', `${name} ${athlete ? 'sports card' : 'autograph'}`);
   const topWords = topPick && (topPick.words || topPick), boxWords = boxPick && (boxPick.words || boxPick);
-  const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide">${frame(ebaySrc(cpid, '900x220', topWords, topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league]), 900, 220, `${name} autographs on eBay`, false)}</div>${fit('.ebay-wide', 900, 220)}</div>`;
+  const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide">${frame(ebaySrc(cpid, '900x220', topWords, topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league]), 900, 220, `${name} autographs on eBay`, false)}</div>${fitTop}</div>`;
   const ebayBox = !boxWords ? '' : `<div class="sig-ad"><div class="sig-ad-box">${frame(ebaySrc(cpid, '300x250', boxWords, athlete && !boxPick.nocat ? EBAY_SPORTS_CARDS_CAT : null), 300, 250, `${name} on eBay`)}</div></div>`;
   // Signing-page AdSense: standard 300x250 (300x236 wasn't filling) with unit "Event 3" (2026-12-06).
   const adsense = ADS_ON && ADSENSE_SLOT_SIGNING ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_SIGNING}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({element:i});else i.parentNode.remove();})();</script></div>` : '';
