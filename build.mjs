@@ -1424,8 +1424,10 @@ const EBAY_CAMPAIGN = { NFL: '5339249901', MLB: '5339250072', NBA: '5339250074',
 const SPORT_LEAGUE = { football: 'NFL', baseball: 'MLB', basketball: 'NBA', hockey: 'NHL' };
 const EBAY_AUTOGRAPH_CAT = { NFL: '27274', MLB: '27259', NBA: '27267', NHL: '27283' }; // Autographs-Original > league
 const EBAY_SPORTS_CARDS_CAT = '212'; // Sports Mem, Cards & Fan Shop > Sports Trading Cards
+// eBay rejects apostrophes and accents in the search words (code 20009): O'Neal -> ONeal, José -> Jose.
+const ebayWords = (w) => w.normalize('NFD').replace(/[\u0300-\u036f'’‘`"“”]/g, '');
 function ebaySrc(cpid, layout, words, cat) {
-  const q = new URLSearchParams({ st: 'ACTIVE', cpid, l: layout, ft: 'Open Sans, sans-serif;', tc: '#02A2AC', clp: 'true', mi: '10', k: words, mkpid: 'EBAY-US', ur: 'false', cts: 'false', sf: 'true', ad_v: '2' });
+  const q = new URLSearchParams({ st: 'ACTIVE', cpid, l: layout, ft: 'Open Sans, sans-serif;', tc: '#02A2AC', clp: 'true', mi: '10', k: ebayWords(words), mkpid: 'EBAY-US', ur: 'false', cts: 'false', sf: 'true', ad_v: '2' });
   if (cat) q.set('ctids', cat);
   return `https://epnt.ebay.com/placement?${q.toString().replace(/\+/g, '%20')}`; // eBay wants %20, not +
 }
@@ -1434,6 +1436,43 @@ function ebaySrc(cpid, layout, words, cat) {
 // broader words, then a category-wide search, so the page never shows that error. Network trouble = keep the ad.
 const EBAY_FALLBACK = { Authors: 'signed first edition book', Musicians: 'signed vinyl record', Artists: 'signed art print', Entertainment: 'signed photo autograph' };
 const EBAY_OK = new Map(); // url -> Promise<boolean>
+// Phone version of the top ad for the four big leagues: three one-item ads side by side, each a different kind of
+// memorabilia. The build reads the first listing of each search and uses it only when the title has the signer's
+// first and last name and the right kind of item, with no repeats; under three good kinds = the plain single ad.
+const EBAY_CARD = /\bcards?\b|topps|panini|bowman|donruss|fleer/i;
+const EBAY_PHOTO = /photo|\b(8|11|16|20)\s?x\s?(10|14|20|24)\b|picture/i;
+const EBAY_KINDS = {
+  NFL: [['football', /football/i], ['photo', EBAY_PHOTO], ['helmet', /helmet/i], ['jersey', /jersey/i]],
+  MLB: [['baseball', /ball\b|\b(OML|OAL|ONL|ROMLB|OMLB)\b/i], ['photo', EBAY_PHOTO], ['bat', /\bbat\b/i], ['jersey', /jersey/i]],
+  NBA: [['basketball', /basketball/i], ['photo', EBAY_PHOTO], ['jersey', /jersey/i], ['shoe', /shoe|sneaker/i]],
+  NHL: [['puck', /puck/i], ['photo', EBAY_PHOTO], ['jersey', /jersey/i], ['stick', /stick/i]],
+};
+const EBAY_FIRST = new Map(); // url -> Promise<string> (first listing's title, '' = none or no answer)
+function ebayFirstTitle(url) {
+  if (!EBAY_FIRST.has(url)) EBAY_FIRST.set(url, (async () => {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'Mozilla/5.0 (AutographHero build)' } });
+      const m = (await res.text()).match(/class="ad-unit__title"[^>]*>([^<]*)</);
+      return m ? m[1].trim() : '';
+    } catch { return ''; }
+  })());
+  return EBAY_FIRST.get(url);
+}
+async function pickEbayMix(name, league, cpid) {
+  const norm = (x) => ebayWords(x.replace(/&#?\w+;/g, '')).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const parts = name.replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/i, '').trim().split(/\s+/).map(norm).filter(Boolean);
+  const out = [], seen = new Set();
+  for (const [kind, re] of EBAY_KINDS[league] || []) {
+    const words = `${name} signed ${kind}`;
+    const title = await ebayFirstTitle(ebaySrc(cpid, '900x220', words, EBAY_AUTOGRAPH_CAT[league]));
+    const ball = /ball$/.test(kind);
+    if (!title || seen.has(title) || !parts.length || ![parts[0], parts[parts.length - 1]].every((x) => norm(title).includes(x)) || !re.test(title) || EBAY_CARD.test(title) || (ball && /photo|\dx1\d|helmet|jersey/i.test(title))) continue;
+    seen.add(title);
+    out.push(words);
+    if (out.length === 3) return out;
+  }
+  return null;
+}
 function ebayWorks(url) {
   if (!EBAY_OK.has(url)) EBAY_OK.set(url, (async () => {
     try {
@@ -1465,6 +1504,8 @@ async function pickEbayWords(signings) {
       // Last resort drops the category filter so the broad search can't come up empty.
       if (!s.ebayWords[layout] && await ebayWorks(ebaySrc(cpid, layout, last, null))) s.ebayWords[layout] = { words: last, nocat: true };
     }
+    // Skipped for past signings to keep the build quick; they keep the single ad.
+    s.ebayMix = !s.past && EBAY_KINDS[league] ? await pickEbayMix(name, league, cpid) : null;
   };
   for (let i = 0; i < todo.length; i += 8) await Promise.all(todo.slice(i, i + 8).map(one));
 }
@@ -1475,13 +1516,16 @@ function signingEbay(s) {
   const league = athlete ? SPORT_LEAGUE[(s.sport || '').toLowerCase()] : null;
   const cpid = EBAY_CAMPAIGN[league] || EBAY_CAMPAIGN[s.category] || EBAY_CAMPAIGN.Entertainment;
   const frame = (src, w, h, title, lazy = true) => `<iframe src="${esc(src)}" width="${w}" height="${h}" scrolling="no"${lazy ? ' loading="lazy"' : ''} title="${esc(title)}"></iframe>`;
-  // Top banner: under 700px it is laid out just wide enough for whole items (112px each, min 3) instead of
-  // shrinking all 8, so phones get 3 big photos, none cut off. 200px tall there trims eBay's blank bottom.
-  const fitTop = `<script>(function(){var b=document.currentScript.parentNode.querySelector('.ebay-wide'),f=b.firstElementChild;function fit(){var c=b.clientWidth,p=c<700,w=p?112*Math.max(3,Math.floor((c-12)/112))+12:900,s=p?c/w:Math.min(1,c/900);f.style.width=w+'px';f.style.transform='scale('+s+')';b.style.height=((p?200:220)*s)+'px';}fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(b);else addEventListener('resize',fit);})();</script>`;
+  // Top banner: from 700px wide, eBay's 900x220 (8 items) scaled to fit. Narrower, whole items only, none cut off:
+  // three one-item ads (s.ebayMix, 120px each) up to 560px, else one ad laid out 112px per item + 12 (min 3 items).
+  // 200px tall there trims eBay's blank bottom. The frames are made here so a phone loads only what it shows.
+  const fitTop = `<script>(function(){var b=document.currentScript.parentNode.querySelector('.ebay-wide'),one=[b.getAttribute('data-one')],mix=b.getAttribute('data-mix'),f=[],on;mix=mix&&JSON.parse(mix);function fit(){var c=b.clientWidth,m=!!(mix&&c<560),p=c<700,w=m?120:p?112*Math.max(3,Math.floor((c-12)/112))+12:900,s=m?c/360:p?c/w:Math.min(1,c/900);if(!c)return;if(on!==m){on=m;b.textContent='';f=(m?mix:one).map(function(u){var x=document.createElement('iframe');x.title=b.getAttribute('data-title');x.scrolling='no';x.src=u;b.appendChild(x);return x;});}f.forEach(function(x,i){x.style.width=w+'px';x.style.left=i*w*s+'px';x.style.transform='scale('+s+')';});b.style.height=((p?200:220)*s)+'px';}fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(b);else addEventListener('resize',fit);})();</script>`;
   const pick = (layout, def) => (s.ebayWords ? s.ebayWords[layout] : def);
   const topPick = pick('900x220', `${name} autograph`), boxPick = pick('300x250', `${name} ${athlete ? 'sports card' : 'autograph'}`);
   const topWords = topPick && (topPick.words || topPick), boxWords = boxPick && (boxPick.words || boxPick);
-  const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide">${frame(ebaySrc(cpid, '900x220', topWords, topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league]), 900, 220, `${name} autographs on eBay`, false)}</div>${fitTop}</div>`;
+  const topCat = topPick && topPick.nocat ? null : EBAY_AUTOGRAPH_CAT[league];
+  const mix = s.ebayMix ? ` data-mix="${esc(JSON.stringify(s.ebayMix.map((w) => ebaySrc(cpid, '900x220', w, EBAY_AUTOGRAPH_CAT[league]))))}"` : '';
+  const top = !topWords ? '' : `<div class="ebay-top"><div class="ebay-wide" data-title="${esc(`${name} autographs on eBay`)}" data-one="${esc(ebaySrc(cpid, '900x220', topWords, topCat))}"${mix}></div>${fitTop}</div>`;
   const ebayBox = !boxWords ? '' : `<div class="sig-ad"><div class="sig-ad-box">${frame(ebaySrc(cpid, '300x250', boxWords, athlete && !boxPick.nocat ? EBAY_SPORTS_CARDS_CAT : null), 300, 250, `${name} on eBay`)}</div></div>`;
   // Signing-page AdSense: standard 300x250 (300x236 wasn't filling) with unit "Event 3" (2026-12-06).
   const adsense = ADS_ON && ADSENSE_SLOT_SIGNING ? `<div class="sig-ad sig-ad-google"><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_SIGNING}"></ins><script>(function(){var i=document.currentScript.previousElementSibling;if(matchMedia('(min-width:700px)').matches)(adsbygoogle=window.adsbygoogle||[]).push({element:i});else i.parentNode.remove();})();</script></div>` : '';
