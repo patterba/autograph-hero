@@ -805,7 +805,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .cal-next { white-space: nowrap; }
 
 /* Join card (gateBox() in build.mjs, assets/app.js) */
-.gate { position: fixed; right: 24px; bottom: 24px; z-index: 900; width: 380px; max-width: calc(100vw - 32px); box-sizing: border-box; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 8px; box-shadow: 0 16px 40px rgba(22,24,29,.22); font-family: var(--body); animation: gate-in .3s ease-out; }
+.gate { position: fixed; right: 24px; bottom: 24px; z-index: 900; width: 380px; max-width: calc(100vw - 32px); box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--accent); border-radius: 16px; padding: 22px 22px 8px; box-shadow: 0 16px 40px rgba(22,24,29,.22); font-family: var(--body); animation: gate-in .3s ease-out; }
 .gate[hidden] { display: none; }
 @keyframes gate-in { from { transform: translateY(16px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
@@ -828,5 +828,5 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .gate-later { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font: 14px var(--body); text-decoration: underline; cursor: pointer; }
 .gate-foot a { font-weight: 600; color: var(--accent); }
 @media (max-width: 600px) {
-  .gate { left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding: 18px 16px 6px; max-height: 70vh; overflow-y: auto; box-shadow: 0 -10px 30px rgba(22,24,29,.18); }
+  .gate { left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 18px 18px 0 0; border-width: 2px 0 0; padding: 18px 16px 6px; max-height: 70vh; overflow-y: auto; box-shadow: 0 -10px 30px rgba(22,24,29,.18); }
 }
