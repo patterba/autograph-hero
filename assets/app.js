@@ -317,6 +317,7 @@
     var typed = String(gate.querySelector('#gate-fav').value || '').trim();
     var favs = picked.slice();
     if (typed && favs.indexOf(typed) < 0) favs.push(typed);
+    if (!favs.length) { var fi = gate.querySelector('#gate-fav'); fi.focus(); count.textContent = 'Please pick or type at least one favorite.'; return; }
     try { sessionStorage.setItem('ah-signup-email', v); } catch (err) {}
     set(KEY, String(Date.now()));
     var qs = favs.map(function (f) { return 'fav=' + encodeURIComponent(f); }).join('&');

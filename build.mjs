@@ -916,7 +916,7 @@ function gateBox() {
     <form class="gate-form" data-gate-form="signup" novalidate>
       <label for="gate-email">Email</label>
       <input id="gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-      <div class="gate-row"><label for="gate-fav">Favorite Team, Player, Actor, or Artist</label><span>Optional</span></div>
+      <div class="gate-row"><label for="gate-fav">Favorite Team, Player, Actor, or Artist</label><span>Pick at least one</span></div>
       <input id="gate-fav" type="search" placeholder="Search a team, player, actor, or artist" autocomplete="off">
       <div class="gate-chips">${picks}</div>
       <p class="gate-note" data-gate-count>Pick a few to get signing alerts</p>
