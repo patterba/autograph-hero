@@ -920,7 +920,7 @@ function gateBox() {
       <input id="gate-fav" type="search" placeholder="Search a team, player, actor, or artist" autocomplete="off">
       <div class="gate-chips">${picks}</div>
       <p class="gate-note" data-gate-count>Pick a few to get signing alerts</p>
-      <button type="submit" class="gate-go">Create free account</button>
+      <button type="submit" class="gate-go">Create Free Account</button>
     </form>
     <form class="gate-form" data-gate-form="login" novalidate hidden>
       <label for="gate-lemail">Email</label>
