@@ -2506,7 +2506,7 @@ function advertisePage() {
 <section class="band band-tight">
   <div class="prose" style="max-width:1100px">
     <h2>How it looks</h2>
-    <p class="small">Example layout. The listings shown are for illustration only and are not paid placements.</p>
+    <p class="small">Example layout. Your photo or flyer, signer, venue and date fill the card.</p>
     <h3>Desktop</h3>
     ${img('sponsored-desktop.jpg', 'Autograph Hero home page on desktop with the first three signing cards highlighted as sponsored', 1279, 809)}
     <h3 style="margin-top:2em">Mobile</h3>
