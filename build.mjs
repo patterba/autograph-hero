@@ -900,40 +900,32 @@ ${CF_ANALYTICS_TOKEN && !admin ? `<script>ahLate('https://static.cloudflareinsig
 // Sign-up / log-in pop-up for new visitors (assets/app.js shows it; see CLAUDE.md "Join pop-up").
 const GATE_ON = process.env.GATE !== 'off';
 const GATE_SKIP = ['/signup/', '/account/', '/add/', '/unsubscribe/', '/reminder/', '/offline/', '/app/'];
-const GATE_PICKS = ['Yankees', 'Shohei Ohtani', 'Keanu Reeves', 'Taylor Swift', 'Chiefs', 'Harrison Ford'];
+const GATE_PICKS = ['Yankees', 'Shohei Ohtani', 'Keanu Reeves', 'Taylor Swift'];
 function gateBox() {
   const picks = GATE_PICKS.map((n) => `<button type="button" class="gate-chip" data-gate-pick="${esc(n)}" aria-pressed="false">+ ${esc(n)}</button>`).join('');
-  return `<div class="gate" data-gate data-supabase="${esc(SUPABASE_URL)}" data-key="${esc(SUPABASE_KEY)}" data-signup="${esc(link('/signup/'))}" data-account="${esc(link('/account/'))}" hidden>
-  <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-    <button type="button" class="gate-x" data-gate-close aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <p class="gate-eyebrow">Free account</p>
-    <h2 id="gate-title" class="gate-title">Never Miss a Signing!</h2>
-    <p class="gate-lede">Follow your teams and players and we'll email you when new autograph signings are announced.</p>
-    <div class="gate-tabs" role="group" aria-label="Sign up or log in">
-      <button type="button" data-gate-tab="signup" aria-pressed="true">Sign up</button>
-      <button type="button" data-gate-tab="login" aria-pressed="false">Log in</button>
+  return `<aside class="gate" data-gate data-signup="${esc(link('/signup/'))}" aria-label="Sign up for free signing alerts" hidden>
+  <button type="button" class="gate-x" data-gate-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p class="gate-eyebrow">Free signing alerts</p>
+  <h2 class="gate-title">Never Miss a Signing!</h2>
+  <p class="gate-lede">Get a weekly email when your favorite teams, players, actors and artists announce signings.</p>
+  <form class="gate-form" data-gate-form novalidate>
+    <label for="gate-fav">Add teams, players, actors or artists</label>
+    <input id="gate-fav" type="search" placeholder="Search a favorite" autocomplete="off">
+    <div class="gate-chips">${picks}</div>
+    <div class="gate-row">
+      <label for="gate-email" class="gate-sr">Email</label>
+      <input id="gate-email" type="email" autocomplete="email" placeholder="Your email" required>
+      <button type="submit" class="gate-go">Sign Up</button>
     </div>
-    <form class="gate-form" data-gate-form="signup" novalidate>
-      <label for="gate-email">Email</label>
-      <input id="gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-      <div class="gate-row"><label for="gate-fav">Favorite Team, Player, Actor, or Artist</label><span>Pick at least one</span></div>
-      <input id="gate-fav" type="search" placeholder="Search a team, player, actor, or artist" autocomplete="off">
-      <div class="gate-chips">${picks}</div>
-      <p class="gate-note" data-gate-count>Pick a few to get signing alerts</p>
-      <button type="submit" class="gate-go">Create Free Account</button>
-    </form>
-    <form class="gate-form" data-gate-form="login" novalidate hidden>
-      <label for="gate-lemail">Email</label>
-      <input id="gate-lemail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-      <div class="gate-row"><label for="gate-pw">Password</label><a href="${esc(link('/account/'))}">Forgot password?</a></div>
-      <input id="gate-pw" name="password" type="password" autocomplete="current-password" required>
-      <p class="gate-note gate-err" data-gate-status hidden></p>
-      <button type="submit" class="gate-go gate-go-dark">Log in</button>
-    </form>
+    <p class="gate-note" data-gate-note>Free · No spam · Unsubscribe anytime</p>
+  </form>
+  <div class="gate-foot">
     <button type="button" class="gate-later" data-gate-close>Maybe later</button>
+    <span>Member? <a href="${esc(link('/account/'))}">Log in</a></span>
   </div>
-</div>`;
+</aside>`;
 }
+
 
 // ---------- pages ----------
 
