@@ -258,6 +258,8 @@
     return !!(s && s.access_token && (!s.signed_in_at || Date.now() / 1000 - s.signed_in_at <= 72 * 3600));
   }
   var closed = Number(get(KEY) || 0);
+  // Members never see it, even after their 72-hour login runs out (any saved login or member name = a member).
+  if (get('ah-session') || get('ah-first-name') || get('ah-favorites') || get('ah-member')) return;
   if (loggedIn() || get('ah-nocount') || (closed && Date.now() - closed < DAYS * 864e5)) return;
   if (document.documentElement.classList.contains('is-app') && get('ah-gate-app')) return;
 
@@ -347,6 +349,7 @@
         }
         var now = Math.floor(Date.now() / 1000);
         set('ah-session', JSON.stringify({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || now + (j.expires_in || 3600), signed_in_at: now }));
+        set('ah-member', '1');
         lf.elements.password.value = '';
         gate.hidden = true;
         document.documentElement.classList.remove('gate-open');
