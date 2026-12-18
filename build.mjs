@@ -888,12 +888,51 @@ ${captcha ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
 ${account ? `<script src="${esc(asset('/assets/account.js'))}" defer></script>` : ''}
 ${remind ? `<script src="${esc(asset('/assets/remind.js'))}" defer></script>` : ''}
 ${myfeed ? `<script src="${esc(asset('/assets/myfeed.js'))}" defer></script>` : ''}
+${admin || !GATE_ON || GATE_SKIP.some((x) => pathname.startsWith(x)) ? '' : gateBox()}
 ${admin ? `<script src="${esc(asset('/assets/admin.js'))}" defer></script>` : `<script src="${esc(asset('/assets/app.js'))}" defer></script>`}
 ${COUNT_VISITS && !admin && !NOINDEX ? `<script>${visitScript()}</script>` : ''}
 ${CF_ANALYTICS_TOKEN && !admin ? `<script>ahLate('https://static.cloudflareinsights.com/beacon.min.js',0,${JSON.stringify({ 'data-cf-beacon': JSON.stringify({ token: CF_ANALYTICS_TOKEN }) }).replace(/</g, '\\u003c')});</script>` : ''}
 </body>
 </html>
 `;
+}
+
+// Sign-up / log-in pop-up for new visitors (assets/app.js shows it; see CLAUDE.md "Join pop-up").
+const GATE_ON = process.env.GATE !== 'off';
+const GATE_SKIP = ['/signup/', '/account/', '/add/', '/unsubscribe/', '/reminder/', '/offline/', '/app/'];
+const GATE_PICKS = ['Yankees', 'Shohei Ohtani', 'Keanu Reeves', 'Taylor Swift', 'Chiefs', 'Harrison Ford'];
+function gateBox() {
+  const picks = GATE_PICKS.map((n) => `<button type="button" class="gate-chip" data-gate-pick="${esc(n)}" aria-pressed="false">+ ${esc(n)}</button>`).join('');
+  return `<div class="gate" data-gate data-supabase="${esc(SUPABASE_URL)}" data-key="${esc(SUPABASE_KEY)}" data-signup="${esc(link('/signup/'))}" data-account="${esc(link('/account/'))}" hidden>
+  <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <button type="button" class="gate-x" data-gate-close aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="gate-eyebrow">Free account</p>
+    <h2 id="gate-title" class="gate-title">Never Miss a Signing!</h2>
+    <p class="gate-lede">Follow your teams and players and we'll email you when new autograph signings are announced.</p>
+    <div class="gate-tabs" role="group" aria-label="Sign up or log in">
+      <button type="button" data-gate-tab="signup" aria-pressed="true">Sign up</button>
+      <button type="button" data-gate-tab="login" aria-pressed="false">Log in</button>
+    </div>
+    <form class="gate-form" data-gate-form="signup" novalidate>
+      <label for="gate-email">Email</label>
+      <input id="gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <div class="gate-row"><label for="gate-fav">Favorite Team, Player, Actor, or Artist</label><span>Optional</span></div>
+      <input id="gate-fav" type="search" placeholder="Search a team, player, actor, or artist" autocomplete="off">
+      <div class="gate-chips">${picks}</div>
+      <p class="gate-note" data-gate-count>Pick a few to get signing alerts</p>
+      <button type="submit" class="gate-go">Create free account</button>
+    </form>
+    <form class="gate-form" data-gate-form="login" novalidate hidden>
+      <label for="gate-lemail">Email</label>
+      <input id="gate-lemail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <div class="gate-row"><label for="gate-pw">Password</label><a href="${esc(link('/account/'))}">Forgot password?</a></div>
+      <input id="gate-pw" name="password" type="password" autocomplete="current-password" required>
+      <p class="gate-note gate-err" data-gate-status hidden></p>
+      <button type="submit" class="gate-go gate-go-dark">Log in</button>
+    </form>
+    <button type="button" class="gate-later" data-gate-close>Maybe later</button>
+  </div>
+</div>`;
 }
 
 // ---------- pages ----------

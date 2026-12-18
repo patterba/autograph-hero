@@ -241,3 +241,123 @@
   if (sport) sport.addEventListener('change', filter);
   if (team) team.addEventListener('change', filter);
 })();
+
+// Join pop-up: new, logged-out visitors get a "Sign up / Log in" box once, a few seconds into
+// their visit (markup from gateBox() in build.mjs). Closing it hides it for 14 days
+// (localStorage 'ah-gate-closed'). Sign up hands the email (sessionStorage, as the fan pass does)
+// and favorites (?fav=) to /signup/; Log in uses the same password login as /account/.
+(function () {
+  var gate = document.querySelector('[data-gate]');
+  if (!gate) return;
+  var KEY = 'ah-gate-closed', DAYS = 14;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function loggedIn() {
+    var s = null;
+    try { s = JSON.parse(get('ah-session') || 'null'); } catch (e) {}
+    return !!(s && s.access_token && (!s.signed_in_at || Date.now() / 1000 - s.signed_in_at <= 72 * 3600));
+  }
+  var closed = Number(get(KEY) || 0);
+  if (loggedIn() || get('ah-nocount') || (closed && Date.now() - closed < DAYS * 864e5)) return;
+  if (document.documentElement.classList.contains('is-app') && get('ah-gate-app')) return;
+
+  var lastFocus = null;
+  function open() {
+    if (loggedIn()) return;
+    lastFocus = document.activeElement;
+    gate.hidden = false;
+    document.documentElement.classList.add('gate-open');
+    var f = gate.querySelector('#gate-email');
+    if (f) f.focus();
+  }
+  function close() {
+    gate.hidden = true;
+    document.documentElement.classList.remove('gate-open');
+    set(KEY, String(Date.now()));
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-close]'), function (b) { b.addEventListener('click', close); });
+  gate.addEventListener('click', function (e) { if (e.target === gate) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !gate.hidden) close(); });
+
+  // Tabs
+  var tabs = gate.querySelectorAll('[data-gate-tab]');
+  Array.prototype.forEach.call(tabs, function (t) {
+    t.addEventListener('click', function () {
+      var name = t.getAttribute('data-gate-tab');
+      Array.prototype.forEach.call(tabs, function (o) { o.setAttribute('aria-pressed', String(o === t)); });
+      Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-form]'), function (f) { f.hidden = f.getAttribute('data-gate-form') !== name; });
+    });
+  });
+
+  // Favorites quick picks
+  var picked = [];
+  var count = gate.querySelector('[data-gate-count]');
+  function showCount() {
+    count.textContent = picked.length ? picked.length + ' selected \u00b7 we\u2019ll email you about their signings' : 'Pick a few to get signing alerts';
+  }
+  Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-pick]'), function (b) {
+    b.addEventListener('click', function () {
+      var n = b.getAttribute('data-gate-pick');
+      var i = picked.indexOf(n);
+      if (i < 0) picked.push(n); else picked.splice(i, 1);
+      var on = i < 0;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = (on ? '\u2713 ' : '+ ') + n;
+      showCount();
+    });
+  });
+
+  // Sign up → /signup/ with favorites in the address and the email in sessionStorage.
+  gate.querySelector('[data-gate-form="signup"]').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = gate.querySelector('#gate-email');
+    var v = String(email.value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); email.setCustomValidity('Please enter a valid email address.'); email.reportValidity(); email.setCustomValidity(''); return; }
+    var typed = String(gate.querySelector('#gate-fav').value || '').trim();
+    var favs = picked.slice();
+    if (typed && favs.indexOf(typed) < 0) favs.push(typed);
+    try { sessionStorage.setItem('ah-signup-email', v); } catch (err) {}
+    set(KEY, String(Date.now()));
+    var qs = favs.map(function (f) { return 'fav=' + encodeURIComponent(f); }).join('&');
+    location.href = gate.getAttribute('data-signup') + (qs ? '?' + qs : '');
+  });
+
+  // Log in: Supabase password login, saved like account.js does.
+  var lf = gate.querySelector('[data-gate-form="login"]');
+  var st = lf.querySelector('[data-gate-status]');
+  function say(m) { st.hidden = !m; st.textContent = m || ''; }
+  lf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = lf.elements.email.value.trim(), pw = lf.elements.password.value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { lf.elements.email.focus(); say('Please enter a valid email address.'); return; }
+    if (!pw) { lf.elements.password.focus(); say('Please enter your password.'); return; }
+    var b = lf.querySelector('button[type="submit"]');
+    b.disabled = true; say('Logging in\u2026');
+    fetch(gate.getAttribute('data-supabase') + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: gate.getAttribute('data-key'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pw }),
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.access_token) {
+          say(r.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : 'Wrong email or password.');
+          return;
+        }
+        var now = Math.floor(Date.now() / 1000);
+        set('ah-session', JSON.stringify({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || now + (j.expires_in || 3600), signed_in_at: now }));
+        lf.elements.password.value = '';
+        gate.hidden = true;
+        document.documentElement.classList.remove('gate-open');
+        try { window.dispatchEvent(new Event('ah-login')); } catch (err) {}
+      });
+    }).catch(function () { say("We couldn't reach the server. Check your connection and try again."); })
+      .then(function () { b.disabled = false; });
+  });
+
+  // Show it after 6 seconds, or when the visitor starts to leave on desktop, whichever is first.
+  var timer = setTimeout(open, 6000);
+  document.addEventListener('mouseout', function once(e) {
+    if (!e.relatedTarget && e.clientY <= 0) { clearTimeout(timer); document.removeEventListener('mouseout', once); open(); }
+  });
+})();
