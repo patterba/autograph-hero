@@ -848,7 +848,7 @@ ${admin ? '' : ADSENSE_SCRIPT}
     <a href="${esc(link('/events/?type=public'))}">In Person</a>
     <a href="${esc(link('/events/?type=mail-in'))}">Mail-In</a>
     <a href="${esc(link('/shows/'))}"${pathname.startsWith('/shows/') ? ' aria-current="page"' : ''}>Shows</a>
-    <a href="${esc(link('/contact/?topic=advertise'))}">Advertise<span class="nav-long"> With Us</span></a>
+    <a href="${esc(link('/advertise/'))}">Advertise<span class="nav-long"> With Us</span></a>
     <a class="nav-login" data-login-link href="${esc(link('/account/'))}"${pathname === '/account/' ? ' aria-current="page"' : ''}>${ICON.user}<span data-login-label>Log In</span></a>
   </nav>
   <div class="header-actions">
@@ -2441,7 +2441,7 @@ function faqGroups() {
     ]],
     ['For promoters and shops', [
       ['How do I get my signings listed?', `<p>Listing is free. Use ${a('/add/', 'Submit A Signing')} for a single event. If you run signings regularly, ${a('/contact/?topic=promoter', 'send us a message')} with your website and we'll add it to the sites we check every week.</p>`],
-      ['Can I advertise on Autograph Hero?', `<p>Yes. ${a('/contact/?topic=advertise', 'Get in touch')} and tell us what you'd like to promote.</p>`],
+      ['Can I advertise on Autograph Hero?', `<p>Yes. Sponsored placements on the home page start at $50 per month per placement. ${a('/advertise/', 'See how they look')} or ${a('/contact/?topic=advertise', 'get in touch')}.</p>`],
       ['One of our listings has a mistake. How do I fix it?', `<p>${a('/contact/?topic=a%20signing', 'Send us a message')} with the signing's link and what needs to change, and we'll correct it.</p>`],
     ]],
   ];
@@ -2481,6 +2481,57 @@ function faqPage() {
 }
 
 // About: the owner's story and what the site does.
+function advertisePage() {
+  const img = (f, alt, w, h) => `<img src="${esc(link('/assets/advertise/' + f))}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" style="width:100%;height:auto;border-radius:14px;border:1px solid rgba(0,0,0,.12);box-shadow:0 10px 30px rgba(0,0,0,.12)">`;
+  const body = `
+<section class="page-head about-head">
+  <div class="eyebrow accent">Advertise</div>
+  <h1>Put your signing at the top</h1>
+  <p class="lede">Sponsored placements put your signing, show or shop in the first cards on the Autograph Hero home page, where collectors look first.</p>
+</section>
+<section class="band band-tight">
+  <div class="prose">
+    <h2>Sponsored homepage placements</h2>
+    <p>There are three sponsored spots, the first three cards in the home page's "Coming up" list. Each one is a full signing card, with your photo or flyer, signer, place, date and a link to your tickets. A highlighted border and a yellow <strong>Sponsored</strong> badge make it stand out. It looks like the rest of the site, so collectors treat it like a listing, not a banner they skip.</p>
+    <ul>
+      <li><strong>Top of the page.</strong> On a laptop, the three cards sit side by side above the fold. On phones, they're the first three cards.</li>
+      <li><strong>Collectors who are ready to buy.</strong> People come to Autograph Hero to plan which signings to attend or order from.</li>
+      <li><strong>Links straight to you.</strong> The card's "Get tickets" link goes to your page.</li>
+    </ul>
+    <h2>Pricing</h2>
+    <p style="font-size:1.25em"><strong>From $50 per month per placement.</strong></p>
+    <p>Three placements are available. Book one, two or all three. <a href="${esc(link('/contact/?topic=advertise'))}">Get in touch</a> to check availability and reserve your dates.</p>
+  </div>
+</section>
+<section class="band band-tight">
+  <div class="prose" style="max-width:1100px">
+    <h2>How it looks</h2>
+    <p class="small">Example layout. The listings shown are for illustration only and are not paid placements.</p>
+    <h3>Desktop</h3>
+    ${img('sponsored-desktop.jpg', 'Autograph Hero home page on desktop with the first three signing cards highlighted as sponsored', 1279, 809)}
+    <h3 style="margin-top:2em">Mobile</h3>
+    <div style="max-width:375px">${img('sponsored-mobile.jpg', 'Autograph Hero home page on a phone with the first signing cards highlighted as sponsored', 375, 812)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="cta-pair">
+    <div class="cta cta-dark">
+      <div class="eyebrow">Advertise</div>
+      <h2>Reserve a placement</h2>
+      <p>From $50 per month per placement. Tell us what you'd like to promote and when.</p>
+      <a class="btn btn-accent" href="${esc(link('/contact/?topic=advertise'))}">${ICON.arrow}Contact Us</a>
+    </div>
+  </div>
+</section>`;
+  return page({
+    title: 'Advertise on Autograph Hero',
+    description: 'Sponsored homepage placements on Autograph Hero, from $50 per month per placement. Put your autograph signing, show or shop in front of collectors.',
+    pathname: '/advertise/',
+    body,
+    ld: [breadcrumbLd([['Home', '/'], ['Advertise', '/advertise/']])],
+  });
+}
+
 function aboutPage() {
   const body = `
 <section class="page-head about-head">
@@ -3496,6 +3547,7 @@ async function main() {
   for (const sh of shows) await put(`shows/${sh.slug}/index.html`, showPage(sh));
   await put('archive/index.html', archivePage(archive));
   await put('about/index.html', aboutPage());
+  await put('advertise/index.html', advertisePage());
   await put('contact/index.html', contactPage());
   await put('faq/index.html', faqPage());
   const articles = loadArticles();
@@ -3568,7 +3620,7 @@ async function main() {
     ['/', newest(list)], ['/events/', newest(list)], ['/shows/', newest(list)],
     ...shows.map((sh) => [`/shows/${sh.slug}/`, newest(sh.signings)]), ['/archive/', newest(archive)],
     ['/autographs/', newest(list)], ['/teams/', newest(list)], ['/states/', newest(list)],
-    ...['/about/', '/contact/', '/faq/', '/articles/', ...articles.map((a) => `/articles/${a.slug}/`), '/add/', '/signup/', '/app/', '/terms/', '/privacy/', '/photo-credits/'].map((p) => [p, null]),
+    ...['/about/', '/advertise/', '/contact/', '/faq/', '/articles/', ...articles.map((a) => `/articles/${a.slug}/`), '/add/', '/signup/', '/app/', '/terms/', '/privacy/', '/photo-credits/'].map((p) => [p, null]),
     ...live(hubs.sports).map((sp) => [sportPath(sp.name), newest(sp.list)]),
     ...LEAGUES.map((lg) => [leaguePath(lg), newest(leagueList(lg, hubs))]),
     ['/colleges/', newest(collegeList(hubs))],
