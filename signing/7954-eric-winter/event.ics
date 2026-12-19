@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7954@autographhero.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20271212
+DTEND;VALUE=DATE:20271213
+SUMMARY:Eric Winter autograph signing
+DESCRIPTION:Time: 1pm-4pm\nConfirm details with the organizer before you go.
+LOCATION:BevMo! Van Ness\, 1301 Van Ness Ave\, San Francisco\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Eric Winter autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

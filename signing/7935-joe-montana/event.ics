@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7935@autographhero.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Joe Montana autograph signing
+DESCRIPTION:Time: Times TBA\nOrder deadline: Tuesday\, January 12\, 2027\nDetails: https://www.trifectacollectibles.com/event/joe-montana-autograph-event-public-signing/\nConfirm details with the organizer before you go.
+LOCATION:Santa Clara Convention Center\, 5001 Great America Pkwy\, Santa Clara\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Joe Montana autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

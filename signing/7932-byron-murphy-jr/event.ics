@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7932@autographhero.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Byron Murphy Jr. autograph signing
+DESCRIPTION:Time: 6:45-7:15 PM (subject to change)\nOrder deadline: Thursday\, December 24\, 2026\nDetails: https://fanhqstore.com/collections/byron-murphy-jr-in-person-event\nConfirm details with the organizer before you go.
+LOCATION:Fan HQ Ridgedale\, 12667 Wayzata Blvd\, Minnetonka\, MN
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Byron Murphy Jr. autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
