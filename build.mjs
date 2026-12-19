@@ -1738,7 +1738,7 @@ function addPage() {
     </fieldset>
     <fieldset>
       <legend><span class="f-n">03</span>Details</legend>
-      ${field('f-url', 'Link to the official announcement or order page <span class="req">Required</span>', '<input id="f-url" name="source_url" type="url" maxlength="1000" placeholder="https://" aria-describedby="f-url-hint">', 'A post or page from the promoter, venue, team or the person signing. This is how we confirm it.')}
+      ${field('f-url', 'Link to the official announcement or order page', '<input id="f-url" name="source_url" type="url" maxlength="1000" placeholder="https://" aria-describedby="f-url-hint">', 'Optional. A post or page from the promoter, venue, team or the person signing helps us confirm it faster.')}
       ${field('f-prices', 'Prices', '<textarea id="f-prices" name="price_text" rows="3" maxlength="1000" placeholder="Autograph $40, photo op $50…"></textarea>')}
       ${field('f-notes', 'Anything else we should know?', '<textarea id="f-notes" name="notes" rows="3" maxlength="2000"></textarea>')}
     </fieldset>

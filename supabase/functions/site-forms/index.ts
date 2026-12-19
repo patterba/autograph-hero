@@ -321,7 +321,7 @@ async function listing(b: Record<string, unknown>, hash: string, req: Request) {
   if (!event_date && !order_deadline && !flyer) return fail("Please enter the signing date or the order deadline.");
   if ((event_date || order_deadline) && (event_date || order_deadline)! < today()) return fail("That date has already passed.");
   const source_url = url(b.source_url);
-  if (!source_url && !flyer) return fail("Please add a link to the official announcement or order page (starting with https://), or upload a flyer.");
+  if (String(b.source_url ?? "").trim() && !source_url) return fail("That link doesn't look right. It should start with https:// (or leave it blank).");
   const submitter_email = text(b.submitter_email, 254)?.toLowerCase() || null;
   if (!isEmail(submitter_email)) return fail("Please enter a valid email address so we can follow up.");
   const sport = SPORTS.includes(String(b.sport)) ? String(b.sport) : null;

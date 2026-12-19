@@ -180,7 +180,7 @@
         // In-person signings need a place so they show up under their state.
         if (values('signing_type').indexOf('public') >= 0 && !value('city')) return invalid(form.elements.city, 'Please enter the city for an in-person signing.');
         if (values('signing_type').indexOf('public') >= 0 && !value('state')) return invalid(form.elements.state, 'Please choose the state for an in-person signing.');
-        if (!/^https?:\/\/\S+\.\S+/.test(value('source_url'))) return invalid(form.elements.source_url, 'Please add a link to the official announcement or order page, starting with https://');
+        if (value('source_url') && !/^https?:\/\/\S+\.\S+/.test(value('source_url'))) return invalid(form.elements.source_url, 'That link doesn\'t look right. It should start with https:// (or leave it blank).');
         if (!email.test(value('submitter_email'))) return invalid(form.elements.submitter_email, 'Please enter a valid email address so we can follow up.');
         if (captcha && !captchaToken()) return invalid(null, 'Please complete the quick check above the button.');
       } else if (kind === 'contact') {
