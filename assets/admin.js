@@ -430,7 +430,7 @@
   }
   // Searches tab: the Google searches that show or bring people to the site (Search Console, through the
   // admin-adsense function, same OAuth client as AdSense), shared range picker.
-  var searchAsk = 0;
+  var searchAsk = 0, searchSort = 'clicks';
   function loadSearches() {
     var pane = panes.searches;
     var ask = ++searchAsk;
@@ -467,8 +467,25 @@
       stat(grid, (t.clicks / t.impressions * 100).toFixed(1) + '%', 'Click rate');
       stat(grid, Number(t.position).toFixed(1), 'Average position');
       box.appendChild(grid);
-      box.appendChild(queryTable('Top searches by clicks', d.byClicks));
-      box.appendChild(queryTable('Top searches by times shown', d.byImpressions));
+      // One list, switched between clicks and times shown; the choice stays while the date range changes.
+      var pick = el('div', 'stat-range'), listBox = el('div');
+      pick.setAttribute('role', 'group');
+      pick.setAttribute('aria-label', 'Sort searches by');
+      var buttons = [['clicks', 'Clicks'], ['shown', 'Shown']].map(function (o) {
+        var b = el('button', 'btn btn-ghost btn-sm', o[1]);
+        b.type = 'button';
+        b.addEventListener('click', function () { searchSort = o[0]; draw(); });
+        pick.appendChild(b);
+        return [o[0], b];
+      });
+      var draw = function () {
+        buttons.forEach(function (x) { x[1].setAttribute('aria-pressed', String(x[0] === searchSort)); });
+        listBox.textContent = '';
+        listBox.appendChild(searchSort === 'shown' ? queryTable('Top searches by times shown', d.byImpressions) : queryTable('Top searches by clicks', d.byClicks));
+      };
+      draw();
+      box.appendChild(pick);
+      box.appendChild(listBox);
     }
     box.appendChild(el('p', 'muted small', 'From Google Search Console. The newest day or two is partial. Google hides rare searches to protect privacy, so the lists add up to less than the totals. Position 1 is the top of the results.'));
     box.appendChild(gscForm(d));
