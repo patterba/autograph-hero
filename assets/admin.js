@@ -144,6 +144,7 @@
     Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== name; });
     if (name === 'analytics' && !analyticsLoaded) loadAnalytics();
     if (name === 'revenue' && !revenueLoaded) loadRevenue();
+    if (name === 'searches') loadSearches();
     if (name === 'captcha') loadCaptcha();
     if (name === 'flyers') loadFlyerKey();
   }
@@ -162,6 +163,7 @@
       revenueLoaded = false;
       if (adsenseReturn && currentTab !== 'revenue') selectTab('revenue');
       else if (currentTab === 'revenue') loadRevenue();
+      if (currentTab === 'searches') loadSearches();
       if (currentTab === 'analytics') loadAnalytics(); else analyticsLoaded = false;
     }).catch(function (e) {
       if (e.expired) loggedOut(e.message);
@@ -421,6 +423,43 @@
     ebayBox.textContent = '';
     ebayBox.appendChild(el('p', 'muted', 'Loading eBay Partner Network…'));
     loadEbay(ebayBox);
+  }
+  // Searches tab: what fans type in the signings search box (public.admin_searches), shared range picker.
+  function loadSearches() {
+    var pane = panes.searches;
+    pane.textContent = '';
+    var bar = el('div', 'stat-rangebar');
+    var box = el('section', 'stat-section');
+    pane.appendChild(bar);
+    pane.appendChild(box);
+    renderRangeBar(bar, function () { analyticsLoaded = false; revenueLoaded = false; loadSearches(); });
+    box.appendChild(el('p', 'muted', 'Loading searches…'));
+    var args = range.from ? { p_from: range.from, p_to: range.to } : range.date ? { p_from: range.date, p_to: range.date } : { p_days: range.days };
+    rpc('admin_searches', args).then(function (r) { renderSearches(box, r); }).catch(function (e) {
+      if (e.expired) { loggedOut(e.message); return; }
+      box.textContent = '';
+      box.appendChild(el('p', 'f-status is-error', e.message));
+    });
+  }
+  function renderSearches(box, r) {
+    box.textContent = '';
+    var when = rangeText();
+    box.appendChild(el('h2', 'admin-h2', 'Top searches · ' + when.charAt(0).toUpperCase() + when.slice(1)));
+    if (!r.total) {
+      box.appendChild(el('p', 'notice', r.since ? 'No searches in this range.' : 'No searches recorded yet. Counting started Dec 23, 2026; they show up here as fans search the site.'));
+    } else {
+      var grid = el('div', 'stats');
+      stat(grid, num(r.total), 'Searches');
+      stat(grid, num(r.terms), 'Different searches');
+      stat(grid, Math.round((r.noResults / r.total) * 100) + '%', 'Found no signings · ' + num(r.noResults));
+      box.appendChild(grid);
+      var cols = el('div', 'stat-cols');
+      var term = function (x) { return x.term; };
+      cols.appendChild(topTable('Top searches', r.top, [term, function (x) { return num(x.searches); }]));
+      cols.appendChild(topTable('Top searches with no signings', r.topMissing, [term, function (x) { return num(x.searches); }]));
+      box.appendChild(cols);
+    }
+    box.appendChild(el('p', 'muted small', 'Words typed in the search boxes on the home page and the All signings page. The same person searching the same words counts once a day. Your own searches are left out in browsers where you have logged in here. These are searches on Autograph Hero, not Google searches.'));
   }
   // The range every visitor number on the tab uses: { days: 7 | 30 }, one Pacific day { date: 'YYYY-MM-DD' },
   // or a start and end day { from, to } (Pacific, inclusive, up to 31 days in the last 90).
@@ -880,11 +919,20 @@
     var sl = el('span', 'stat-l', 'Sign-up rate');
     sb.appendChild(sn); sb.appendChild(sl);
     grid.appendChild(sb);
+    // Phone/tablet or computer, from the same unique visitor count.
+    var db = el('div', 'stat');
+    var dn = el('span', 'stat-n', '…');
+    var dl = el('span', 'stat-l', 'Mobile / Desktop');
+    var dnote = el('span', 'stat-note');
+    dnote.hidden = true;
+    db.appendChild(dn); db.appendChild(dl); db.appendChild(dnote);
+    grid.appendChild(db);
     var srate = el('div', 'stat-chart');
     srate.hidden = true;
     var uchart = el('div', 'stat-chart');
     var ucountry = topTable('Countries · unique visitors', []);
     uchart.hidden = true;
+    var udevice = topTable('Devices · unique visitors', []);
     var uhour = el('div', 'stat-chart');
     uhour.hidden = true;
     var uargs = range.from ? { p_from: range.from, p_to: range.to } : oneDay ? { p_from: range.date, p_to: range.date } : { p_days: range.days };
@@ -926,6 +974,16 @@
         ulatest.appendChild(lg);
         ulatest.hidden = false;
       }
+      var dv2 = r.devices || {}, dm = dv2.mobile || 0, dd = dv2.desktop || 0, dt = dm + dd;
+      function share(n) { return Math.round((n / dt) * 100) + '%'; }
+      dn.textContent = dt ? share(dm) + ' / ' + share(dd) : '–';
+      dl.textContent = 'Mobile / Desktop' + (dt ? ' · ' + num(dm) + ' / ' + num(dd) + ' unique visitors' : '');
+      if (!dt || (r.deviceSince && list[0] && r.deviceSince >= list[0].date)) {
+        dnote.textContent = 'Counting since ' + shortDay(r.deviceSince || '2026-12-23') + '.';
+        dnote.hidden = false;
+      }
+      var newDevice = topTable('Devices · unique visitors', dt ? [['Mobile (phones and tablets)', dm], ['Desktop', dd]] : [], [function (x) { return x[0]; }, function (x) { return num(x[1]) + ' · ' + share(x[1]); }]);
+      udevice.replaceWith(newDevice);
       var cn = null; try { cn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { /* old browser */ }
       var countryName = function (c) { if (!c) return 'Unknown'; try { return (cn && cn.of(c)) || c; } catch (e) { return c; } };
       ucountry.replaceWith(topTable('Countries · unique visitors', r.topCountries || [], [function (x) { return countryName(x.country); }, function (x) { return num(x.visitors); }]));
@@ -981,7 +1039,7 @@
         uchart.appendChild(el('p', 'muted small', 'Returning = this browser had visited on an earlier day. Counted from Nov 11, 2026, so earlier days show everyone as new.'));
         uchart.hidden = false;
       }
-    }).catch(function () { un.textContent = '—'; sn.textContent = '—'; });
+    }).catch(function () { un.textContent = '—'; sn.textContent = '—'; dn.textContent = '—'; });
     if (oneDay) {
       stat(grid, d.totals.visits ? (d.totals.views / d.totals.visits).toFixed(1) : '0', 'Pages per visit');
     } else {
@@ -1010,7 +1068,8 @@
     cols.appendChild(topTable('Top pages', d.pages, [function (r) { return r.label || '/'; }, function (r) { return num(r.views); }]));
     cols.appendChild(topTable('Where visitors came from', d.referrers, [function (r) { return r.label; }, function (r) { return num(r.visits); }]));
     cols.appendChild(ucountry);
-    cols.appendChild(topTable('Devices', d.devices, [function (r) { return r.label ? r.label.charAt(0).toUpperCase() + r.label.slice(1) : 'Unknown'; }, function (r) { return num(r.views); }]));
+    cols.appendChild(udevice);
+    cols.appendChild(topTable('Devices · page views', d.devices, [function (r) { return r.label ? r.label.charAt(0).toUpperCase() + r.label.slice(1) : 'Unknown'; }, function (r) { return num(r.views); }]));
     box.appendChild(cols);
     box.appendChild(el('p', 'muted small', 'From Cloudflare. A visit is someone arriving from another site or typing the address; page views count every page they open. Unique visitors are counted by the site itself, once per person per day (someone who comes back on another day counts again), without cookies; search engines and other robots are left out. Cloudflare samples busy sites, so numbers are close estimates.'));
 
