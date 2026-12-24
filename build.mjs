@@ -1153,7 +1153,7 @@ function eventsPage(list) {
   <h1>Upcoming signings</h1>
 </section>
 <section class="band band-tight">
-  <form class="filters" id="filters" role="search"${COUNT_VISITS ? ` data-visit="${esc(`${SUPABASE_URL}/functions/v1/site-visit`)}"` : ''}>
+  <form class="filters" id="filters" role="search">
     <div class="field grow">
       <label for="f-q">Search</label>
       <input id="f-q" name="q" type="search" placeholder="Player, team or city" autocomplete="off">
@@ -2200,7 +2200,7 @@ function privacyPage() {
       <li><strong>Ads:</strong> some pages show ads from Google AdSense, marked "Sponsored". Google and its partners use cookies and similar technology to show ads and measure them, which can include ads based on your visits to this and other websites. You can turn off personalized ads at <a href="https://adssettings.google.com">Google's Ads Settings</a> (or for many ad companies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>), and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. We don't share your name, email or favorites with advertisers.</li>
       <li><strong>Shopping links:</strong> the NFL, MLB, NBA and NHL league pages, the Entertainment, Musicians, Authors and Artists category pages and some signing pages show boxes of live eBay listings, loaded from eBay through the eBay Partner Network. eBay's code runs in that box and may use its own cookies to credit sales and pick listings; if you buy after clicking one, we may earn a commission at no extra cost to you. We don't send eBay any of your information.</li>
       <li><strong>Visit length:</strong> with the same scrambled code, we count how many pages you open in one visit and how long the pages are on your screen (when you leave or switch away from a page, it tells us the number of seconds). This shows us how long people stay, in total; it isn't linked to your account, your email or any other day.</li>
-      <li><strong>Searches and device type:</strong> with the same scrambled code, we keep the words typed in the signings search box and how many signings matched, so we know which players and teams fans are looking for. We skip anything that looks like an email address or phone number. From your browser name we also note whether you're on a phone or tablet, or a computer. None of this is linked to your account, your email or any other day.</li>
+      <li><strong>Device type:</strong> from your browser name we also note whether you're on a phone or tablet, or a computer, with the same scrambled code. It isn't linked to your account, your email or any other day.</li>
     </ul>`],
       ['What we don\'t do', `<p>We don't sell or rent your information, and our own statistics don't use cookies (Google Analytics and Google's ads do). We only email you about signings for the favorites you chose, and about your account (such as login links).</p>`],
       ['Who helps us run the site', `<p>These services handle some information on our behalf, only to run Autograph Hero:</p>

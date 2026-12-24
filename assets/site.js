@@ -7,7 +7,6 @@
   var count = document.getElementById('count');
   var empty = document.getElementById('empty');
   var keys = ['q', 'what', 'type', 'state'];
-  var lastHits = 0; // signings matching the search words alone
   // Category names in the "What" picker match data-cat; any other value is a sport (data-sport).
   var CATEGORIES = ['Sports', 'Entertainment', 'Musicians', 'Authors', 'Artists'];
 
@@ -100,7 +99,6 @@
       c.hidden = !ok;
       if (ok) shown++;
     });
-    lastHits = searchHits;
     count.textContent = shown + (shown === 1 ? ' signing' : ' signings');
     empty.hidden = shown !== 0;
     if (shown === 0) showEmpty(searchHits, type || what || state);
@@ -131,26 +129,8 @@
     }
   }
 
-  // Top searches on the admin page: once the typing stops, send the words and how many signings match
-  // to the site-visit function (skipped in the owner's browser, like the visitor count).
-  var sentQ = '', timer = 0;
-  function sendSearch() {
-    clearTimeout(timer);
-    var url = form.getAttribute('data-visit');
-    var v = form.elements.q.value.trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 60);
-    if (!url || v.length < 2 || v === sentQ) return;
-    try {
-      if (localStorage.getItem('ah-nocount')) return;
-    } catch (e) { /* storage blocked: still count */ }
-    sentQ = v;
-    try { navigator.sendBeacon(url, JSON.stringify({ q: v, n: lastHits })); } catch (e) { /* old browser */ }
-  }
-  function searchSoon() { clearTimeout(timer); timer = setTimeout(sendSearch, 2500); }
-  window.addEventListener('pagehide', sendSearch);
-
-  form.addEventListener('input', function (e) { apply(); if (e.target === form.elements.q) searchSoon(); });
-  form.addEventListener('submit', function (e) { e.preventDefault(); apply(); sendSearch(); });
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
   form.addEventListener('reset', function () { setTimeout(apply, 0); });
   apply();
-  searchSoon(); // arrived with ?q= (the home page search)
 })();

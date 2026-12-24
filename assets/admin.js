@@ -138,6 +138,9 @@
   // Back from Google's AdSense sign-in: open the Analytics tab and say how it went.
   var adsenseReturn = (location.search.match(/[?&]adsense=(\w+)/) || [])[1] || '';
   if (adsenseReturn) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  // Same for the Search Console sign-in (Searches tab).
+  var gscReturn = (location.search.match(/[?&]gsc=(\w+)/) || [])[1] || '';
+  if (gscReturn) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   function selectTab(name) {
     currentTab = name;
     Array.prototype.forEach.call(tabs, function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); });
@@ -163,7 +166,8 @@
       revenueLoaded = false;
       if (adsenseReturn && currentTab !== 'revenue') selectTab('revenue');
       else if (currentTab === 'revenue') loadRevenue();
-      if (currentTab === 'searches') loadSearches();
+      if (gscReturn && currentTab !== 'searches') selectTab('searches');
+      else if (currentTab === 'searches') loadSearches();
       if (currentTab === 'analytics') loadAnalytics(); else analyticsLoaded = false;
     }).catch(function (e) {
       if (e.expired) loggedOut(e.message);
@@ -424,42 +428,98 @@
     ebayBox.appendChild(el('p', 'muted', 'Loading eBay Partner Network…'));
     loadEbay(ebayBox);
   }
-  // Searches tab: what fans type in the signings search box (public.admin_searches), shared range picker.
+  // Searches tab: the Google searches that show or bring people to the site (Search Console, through the
+  // admin-adsense function, same OAuth client as AdSense), shared range picker.
+  var searchAsk = 0;
   function loadSearches() {
     var pane = panes.searches;
+    var ask = ++searchAsk;
     pane.textContent = '';
     var bar = el('div', 'stat-rangebar');
     var box = el('section', 'stat-section');
     pane.appendChild(bar);
     pane.appendChild(box);
     renderRangeBar(bar, function () { analyticsLoaded = false; revenueLoaded = false; loadSearches(); });
-    box.appendChild(el('p', 'muted', 'Loading searches…'));
-    var args = range.from ? { p_from: range.from, p_to: range.to } : range.date ? { p_from: range.date, p_to: range.date } : { p_days: range.days };
-    rpc('admin_searches', args).then(function (r) { renderSearches(box, r); }).catch(function (e) {
+    box.appendChild(el('p', 'muted', 'Loading Google searches…'));
+    var rd = rangeDays();
+    adsense({ action: 'gsc_report', from: rd[0], to: rd[1] }).then(function (d) { if (ask === searchAsk) renderSearches(box, d); }).catch(function (e) {
       if (e.expired) { loggedOut(e.message); return; }
+      if (ask !== searchAsk) return;
       box.textContent = '';
       box.appendChild(el('p', 'f-status is-error', e.message));
     });
   }
-  function renderSearches(box, r) {
+  function renderSearches(box, d) {
     box.textContent = '';
     var when = rangeText();
-    box.appendChild(el('h2', 'admin-h2', 'Top searches · ' + when.charAt(0).toUpperCase() + when.slice(1)));
-    if (!r.total) {
-      box.appendChild(el('p', 'notice', r.since ? 'No searches in this range.' : 'No searches recorded yet. Counting started Dec 23, 2026; they show up here as fans search the site.'));
+    box.appendChild(el('h2', 'admin-h2', 'Top Google searches · ' + when.charAt(0).toUpperCase() + when.slice(1)));
+    var msg = { connected: ['Search Console is connected.', 'is-success'], declined: ['Google sign-in was cancelled.', 'is-error'], expired: ['That sign-in took too long or was already used. Try Connect again.', 'is-error'], failed: ['Google did not hand back access. Try Connect again (and allow access).', 'is-error'] }[gscReturn];
+    if (msg) { box.appendChild(el('p', 'f-status ' + msg[1], msg[0])); gscReturn = ''; }
+    if (d.problem) box.appendChild(el('p', 'f-status is-error', d.problem));
+    if (!d.connected || d.problem) { box.appendChild(gscForm(d)); return; }
+    var t = d.totals;
+    if (!t.impressions) {
+      box.appendChild(el('p', 'notice', 'Google has no search numbers for this range yet. They usually run a day or two behind, so try Last 7 days.'));
     } else {
       var grid = el('div', 'stats');
-      stat(grid, num(r.total), 'Searches');
-      stat(grid, num(r.terms), 'Different searches');
-      stat(grid, Math.round((r.noResults / r.total) * 100) + '%', 'Found no signings · ' + num(r.noResults));
+      stat(grid, num(t.clicks), 'Clicks from Google');
+      stat(grid, num(t.impressions), 'Times shown in Google');
+      stat(grid, (t.clicks / t.impressions * 100).toFixed(1) + '%', 'Click rate');
+      stat(grid, Number(t.position).toFixed(1), 'Average position');
       box.appendChild(grid);
-      var cols = el('div', 'stat-cols');
-      var term = function (x) { return x.term; };
-      cols.appendChild(topTable('Top searches', r.top, [term, function (x) { return num(x.searches); }]));
-      cols.appendChild(topTable('Top searches with no signings', r.topMissing, [term, function (x) { return num(x.searches); }]));
-      box.appendChild(cols);
+      box.appendChild(queryTable('Top searches by clicks', d.byClicks));
+      box.appendChild(queryTable('Top searches by times shown', d.byImpressions));
     }
-    box.appendChild(el('p', 'muted small', 'Words typed in the search boxes on the home page and the All signings page. The same person searching the same words counts once a day. Your own searches are left out in browsers where you have logged in here. These are searches on Autograph Hero, not Google searches.'));
+    box.appendChild(el('p', 'muted small', 'From Google Search Console. The newest day or two is partial. Google hides rare searches to protect privacy, so the lists add up to less than the totals. Position 1 is the top of the results.'));
+    box.appendChild(gscForm(d));
+  }
+  function queryTable(title, list) {
+    var box = el('div', 'stat-box');
+    box.appendChild(el('h3', null, title));
+    if (!list.length) { box.appendChild(el('p', 'muted small', 'Nothing yet.')); return box; }
+    var wrap = el('div', 'admin-table-wrap'), t = el('table', 'admin-table'), hr = el('tr'), head = el('thead'), body = el('tbody');
+    ['Search', 'Clicks', 'Shown', 'Position'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'num' : null, h)); });
+    head.appendChild(hr); t.appendChild(head);
+    list.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, r.query));
+      tr.appendChild(el('td', 'num', num(r.clicks)));
+      tr.appendChild(el('td', 'num', num(r.impressions)));
+      tr.appendChild(el('td', 'num', Number(r.position).toFixed(1)));
+      body.appendChild(tr);
+    });
+    t.appendChild(body); wrap.appendChild(t); box.appendChild(wrap);
+    return box;
+  }
+  function gscForm(d) {
+    var wrap = el('div', 'stat-connect');
+    if (d.connected) {
+      var off = el('button', 'btn btn-ghost btn-sm', 'Disconnect Search Console');
+      off.type = 'button';
+      off.addEventListener('click', function () { adsense({ action: 'gsc_disconnect' }).then(loadSearches); });
+      if (d.problem && d.enableUrl) wrap.appendChild(enableLink(d.enableUrl));
+      wrap.appendChild(off);
+      return wrap;
+    }
+    wrap.appendChild(el('p', null, 'See what people type into Google before they find the site. Two steps, once:'));
+    var ol = el('ol'), one = el('li'), two = el('li', null, 'Press Connect and sign in with the Google account that has autographhero.com in Search Console. Read-only access.');
+    one.appendChild(enableLink(d.enableUrl));
+    one.appendChild(document.createTextNode(' in Google Cloud and press Enable (same project as AdSense).'));
+    ol.appendChild(one); ol.appendChild(two); wrap.appendChild(ol);
+    var go = el('button', 'btn btn-accent', 'Connect Search Console'), st = el('p', 'f-status');
+    go.type = 'button';
+    st.hidden = true;
+    go.addEventListener('click', function () {
+      go.disabled = true;
+      adsense({ action: 'gsc_connect' }).then(function (j) { location.href = j.url; }).catch(function (e) { go.disabled = false; status(st, e.message, 'is-error'); });
+    });
+    wrap.appendChild(go); wrap.appendChild(st);
+    return wrap;
+  }
+  function enableLink(url) {
+    var a = el('a', null, 'Open the Search Console API page');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    return a;
   }
   // The range every visitor number on the tab uses: { days: 7 | 30 }, one Pacific day { date: 'YYYY-MM-DD' },
   // or a start and end day { from, to } (Pacific, inclusive, up to 31 days in the last 90).
