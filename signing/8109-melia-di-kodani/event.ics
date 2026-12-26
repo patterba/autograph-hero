@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8109@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Melia di Kodani autograph signing
+DESCRIPTION:Time: 7:00pm-8:00pm\nDetails: https://bookshopsantacruz.com/rogue-wave\nConfirm details with the organizer before you go.
+LOCATION:Bookshop Santa Cruz\, 1520 Pacific Ave\, Santa Cruz\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Melia di Kodani autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

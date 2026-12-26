@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8108@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Jake Young & Cooper Young autograph signing
+DESCRIPTION:Time: 7:00pm-8:00pm\nDetails: https://bookshopsantacruz.com/two-brothers-two-books\nConfirm details with the organizer before you go.
+LOCATION:Bookshop Santa Cruz\, 1520 Pacific Ave\, Santa Cruz\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jake Young & Cooper Young autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

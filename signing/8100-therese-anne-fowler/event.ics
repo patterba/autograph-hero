@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8100@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Therese Anne Fowler autograph signing
+DESCRIPTION:Time: 6:30 PM\; ticket includes book\, signing after program\nDetails: https://quailridgebooks.com/event/thereseannefowler27\nConfirm details with the organizer before you go.
+LOCATION:Quail Ridge Books\, Raleigh\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Therese Anne Fowler autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

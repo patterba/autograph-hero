@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8130@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Emery Moorehead autograph signing
+DESCRIPTION:Time: 11-12:30p\nDetails: https://streamingcardshow.com/harper-college-card-show-2/\nConfirm details with the organizer before you go.
+LOCATION:Harper College\, Palatine\, IL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Emery Moorehead autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

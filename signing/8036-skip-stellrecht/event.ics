@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8036@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:Skip Stellrecht autograph signing
+DESCRIPTION:Time: Appearing Saturday – Sunday\nDetails: https://www.cape-events.com/anime#skip-stellrecht\nConfirm details with the organizer before you go.
+LOCATION:Show Me Center\, Cape Girardeau\, MO
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Skip Stellrecht autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

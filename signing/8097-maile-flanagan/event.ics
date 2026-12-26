@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8097@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270605
+DTEND;VALUE=DATE:20270606
+SUMMARY:Maile Flanagan autograph signing
+DESCRIPTION:Time: Sat 10am-6pm\, Sun 10am-5pm\nDetails: https://collectaconusa.com/minneapolis/#maile-flanagan-2027\nConfirm details with the organizer before you go.
+LOCATION:Minneapolis Convention Center\, Halls D + E\, 1301 2nd Ave S\, Minneapolis\, MN
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Maile Flanagan autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8105@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270406
+DTEND;VALUE=DATE:20270407
+SUMMARY:Kim Church autograph signing
+DESCRIPTION:Time: 6:30 PM\; ticket includes Lena and Rae\nDetails: https://quailridgebooks.com/event/kimchurch27\nConfirm details with the organizer before you go.
+LOCATION:Quail Ridge Books\, Raleigh\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kim Church autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

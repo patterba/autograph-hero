@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8103@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270218
+SUMMARY:Sarah Bessey autograph signing
+DESCRIPTION:Time: 6:30 PM\; sold out (waitlist)\nDetails: https://quailridgebooks.com/event/sarahbessey27\nConfirm details with the organizer before you go.
+LOCATION:Quail Ridge Books\, Raleigh\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sarah Bessey autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

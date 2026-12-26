@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8046@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Sam LaPorta autograph signing
+DESCRIPTION:Details: https://www.detroitcitysports.com/sam-laporta-december-29/\nConfirm details with the organizer before you go.
+LOCATION:Detroit City Sports\, Sterling Heights\, MI
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sam LaPorta autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

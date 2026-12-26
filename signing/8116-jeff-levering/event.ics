@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8116@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Jeff Levering autograph signing
+DESCRIPTION:Time: 5:15pm\nOrder deadline: Tuesday\, January 26\, 2027\nDetails: https://www.wscsportswi.com/P/13071/SophiaMinnaertPublicAutographSigning-DateTimeTBD\nConfirm details with the organizer before you go.
+LOCATION:Milwaukee Baird Convention Center\, Grand Ballroom (South Building)\, 400 W. Wisconsin Ave\, Milwaukee\, WI
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jeff Levering autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

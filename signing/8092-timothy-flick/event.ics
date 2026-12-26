@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8092@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270522
+DTEND;VALUE=DATE:20270523
+SUMMARY:Timothy Flick autograph signing
+DESCRIPTION:Time: Sat 10am-6pm\, Sun 10am-5pm\nDetails: https://collectaconusa.com/san-francisco/#timothy-flick-2027\nConfirm details with the organizer before you go.
+LOCATION:San Francisco\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Timothy Flick autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

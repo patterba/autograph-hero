@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8137@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:Hannah Goldy autograph signing
+DESCRIPTION:Time: 10 AM-4 PM\nDetails: https://bigeventny.com/events/big-event-exs/#hannah-goldy\nConfirm details with the organizer before you go.
+LOCATION:Suffolk Credit Union Arena\, Crooked Hill Road\, Brentwood\, NY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Hannah Goldy autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8089@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270911
+DTEND;VALUE=DATE:20270912
+SUMMARY:Cristina Vee autograph signing
+DESCRIPTION:Time: Sat 10am-6pm\, Sun 10am-5pm\nDetails: https://collectaconusa.com/atlanta-2/#cristina-vee-2027\nConfirm details with the organizer before you go.
+LOCATION:Georgia World Congress Center\, Atlanta\, GA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Cristina Vee autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8079@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:Carissa's Wierd autograph signing
+DESCRIPTION:Time: 7pm\; meet & greet requires preorder of "Somewhere Further Than Far Away"\nDetails: https://easystreetonline.com/CustomPage/1467\nConfirm details with the organizer before you go.
+LOCATION:Seattle\, WA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Carissa's Wierd autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

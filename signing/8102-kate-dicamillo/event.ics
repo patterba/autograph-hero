@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8102@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Kate DiCamillo autograph signing
+DESCRIPTION:Time: 2:00 PM\; sold out (waitlist)\nDetails: https://quailridgebooks.com/event/katedicamillo27\nConfirm details with the organizer before you go.
+LOCATION:Meredith College Jones Chapel\, Raleigh\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kate DiCamillo autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

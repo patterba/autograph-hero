@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8112@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Chuck Foreman autograph signing
+DESCRIPTION:Time: Noon CT signing. Watch party begins at 11:30 a.m.\nConfirm details with the organizer before you go.
+LOCATION:Rosemount American Legion Post 65\, Rosemount\, MN
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Chuck Foreman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

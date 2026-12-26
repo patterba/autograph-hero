@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8133@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270522
+SUMMARY:Sheamus autograph signing
+DESCRIPTION:Details: https://bigeventny.com/events/squared-circle-expo-vii/#sheamus\nConfirm details with the organizer before you go.
+LOCATION:Wyndham Indianapolis West\, 2544 Executive Dr\, Indianapolis\, IN
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sheamus autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

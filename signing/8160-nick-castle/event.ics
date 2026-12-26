@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8160@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:Nick Castle autograph signing
+DESCRIPTION:Details: https://madmonster.com/carolina-2027/#nick-castle\nConfirm details with the organizer before you go.
+LOCATION:Embassy Suites by Hilton\, Concord\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Nick Castle autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

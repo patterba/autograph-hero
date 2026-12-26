@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8020@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:Troll Hart autograph signing
+DESCRIPTION:Time: 6:00 PM\nDetails: https://musicmillennium.com/Event/71607\nConfirm details with the organizer before you go.
+LOCATION:Music Millennium\, 3158 E Burnside St\, Portland\, OR
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Troll Hart autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

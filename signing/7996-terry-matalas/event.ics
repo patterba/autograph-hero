@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7996@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270522
+DTEND;VALUE=DATE:20270523
+SUMMARY:Order deadline: Terry Matalas autograph signing
+DESCRIPTION:Details: https://fenixautographs.com/products/terry-matalas-autograph-pre-order-gcokc27\nConfirm details with the organizer before you go.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Order deadline tomorrow: Terry Matalas
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

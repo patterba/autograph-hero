@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8025@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Bucky Irving autograph signing
+DESCRIPTION:Time: 6:00pm\nDetails: https://www.palmbeachautographs.com/products/bucky-irving-in-store-tampa-bay-buccaneers-public-autograph-signing-event-in-brandon-exchange-january-12th-2027\nConfirm details with the organizer before you go.
+LOCATION:Palm Beach Autographs\, Brandon Exchange\, 311 Brandon Town Center Drive\, Brandon\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Bucky Irving autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

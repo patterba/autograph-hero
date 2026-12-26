@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8012@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Order deadline: Sean Astin autograph signing
+DESCRIPTION:Details: https://fenixautographs.com/products/sean-astin-autograph-pre-order-pit27a\nConfirm details with the organizer before you go.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Order deadline tomorrow: Sean Astin
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

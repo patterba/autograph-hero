@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8111@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:Amy Stewart autograph signing
+DESCRIPTION:Time: 7:00pm-8:00pm\nDetails: https://bookshopsantacruz.com/state-bird\nConfirm details with the organizer before you go.
+LOCATION:Bookshop Santa Cruz\, 1520 Pacific Ave\, Santa Cruz\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Amy Stewart autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

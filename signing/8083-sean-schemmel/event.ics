@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8083@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271016
+DTEND;VALUE=DATE:20271017
+SUMMARY:Sean Schemmel autograph signing
+DESCRIPTION:Time: Sat 10am-6pm\, Sun 10am-5pm\nDetails: https://collectaconusa.com/dallas/#sean-schemmel-2027\nConfirm details with the organizer before you go.
+LOCATION:Kay Bailey Hutchison Convention Center\, Hall C\, Dallas\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sean Schemmel autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

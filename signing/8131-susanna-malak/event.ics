@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8131@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Susanna Malak autograph signing
+DESCRIPTION:Time: 3:00 PM (eBay Live)\nDetails: https://bigeventny.com/events/star-wars-collectibles-with-susanna-malak/\nConfirm details with the organizer before you go.
+LOCATION:Online (eBay Live)
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Susanna Malak autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

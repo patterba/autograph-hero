@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-7972@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:PJ Soles autograph signing
+DESCRIPTION:Details: https://madmonster.com/carolina-2027/#pj-soles\nConfirm details with the organizer before you go.
+LOCATION:Embassy Suites by Hilton\, Concord\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: PJ Soles autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

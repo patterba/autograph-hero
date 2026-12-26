@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8132@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270417
+SUMMARY:Dennis Rodman autograph signing
+DESCRIPTION:Details: https://bigeventny.com/events/astronomicon-10/#dennis-rodman\nConfirm details with the organizer before you go.
+LOCATION:Ann Arbor Marriott Ypsilanti at Eagle Crest\, 1275 S Huron St\, Ypsilanti\, MI
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Dennis Rodman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8118@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Lane Grindle autograph signing
+DESCRIPTION:Time: Time TBD\nOrder deadline: Tuesday\, January 26\, 2027\nDetails: https://www.wscsportswi.com/P/13073/SophiaMinnaertPublicAutographSigning-DateTimeTBD\nConfirm details with the organizer before you go.
+LOCATION:Milwaukee Baird Convention Center\, Grand Ballroom (South Building)\, 400 W. Wisconsin Ave\, Milwaukee\, WI
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Lane Grindle autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

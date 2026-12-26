@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8101@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Abigail DeWitt autograph signing
+DESCRIPTION:Time: 6:30 PM\; ticket includes Philomene\, signing after program\nDetails: https://quailridgebooks.com/event/abigaildewitt27\nConfirm details with the organizer before you go.
+LOCATION:Quail Ridge Books\, Raleigh\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Abigail DeWitt autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8096@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270814
+DTEND;VALUE=DATE:20270815
+SUMMARY:Luci Christian autograph signing
+DESCRIPTION:Time: Sat 10am-6pm\, Sun 10am-5pm\nDetails: https://collectaconusa.com/charlotte/#luci-christian-2027\nConfirm details with the organizer before you go.
+LOCATION:Charlotte Convention Center\, Halls B + C\, 501 S College St\, Charlotte\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Luci Christian autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

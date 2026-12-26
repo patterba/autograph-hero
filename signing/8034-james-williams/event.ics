@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8034@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:James Williams autograph signing
+DESCRIPTION:Time: 9:00 AM-10:30 AM\nConfirm details with the organizer before you go.
+LOCATION:Harper College
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: James Williams autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

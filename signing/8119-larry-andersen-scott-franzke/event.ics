@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8119@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Larry Andersen & Scott Franzke autograph signing
+DESCRIPTION:Time: 1:00 PM - 2:30 PM\nDetails: https://carlscards.com/event/philadelphia-phillies-1983-1993-nlcs-champ-larry-andersen-radio-voice-of-the-phillies-scott-franzke-autograph-signing/\nConfirm details with the organizer before you go.
+LOCATION:Carl's Cards & Collectibles\, 22 West Eagle Road\, Havertown\, PA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Larry Andersen & Scott Franzke autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

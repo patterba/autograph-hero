@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8056@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Mason Crosby autograph signing
+DESCRIPTION:Time: 6pm\nDetails: https://www.wscsportswi.com/P/13030/MasonCrosbyPublicAutographSigning-Time6pm\nConfirm details with the organizer before you go.
+LOCATION:Milwaukee\, WI
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Mason Crosby autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

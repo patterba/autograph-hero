@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8043@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:Robin Yount autograph signing
+DESCRIPTION:Order deadline: Monday\, February 22\, 2027\nConfirm details with the organizer before you go.
+LOCATION:Accelerate Celebrity Services\, 1024 Country Ln\, Bourbonnais\, IL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Robin Yount autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8042@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Randy Johnson autograph signing
+DESCRIPTION:Order deadline: Saturday\, February 20\, 2027\nConfirm details with the organizer before you go.
+LOCATION:Accelerate Celebrity Services\, 1024 Country Ln\, Bourbonnais\, IL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Randy Johnson autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8201@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:Neil McRobert autograph signing
+DESCRIPTION:Details: https://scaresthatcare.org/author-con#neil-mcrobert\nConfirm details with the organizer before you go.
+LOCATION:Doubletree by Hilton Hotel\, 50 Kingsmill Road\, Williamsburg\, VA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Neil McRobert autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

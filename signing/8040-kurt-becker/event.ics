@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8040@autographhero.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Kurt Becker autograph signing
+DESCRIPTION:Time: 01:00 PM - 02:00 PM\nDetails: https://csac.biz/clubhouse-public-signing#kurt-becker\nConfirm details with the organizer before you go.
+LOCATION:7900 South Oketo Ave.\, Bridgeview\, IL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kurt Becker autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
