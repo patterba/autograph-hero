@@ -310,8 +310,7 @@
 
   function fill(data) {
     // Stored as one "First Last" string: the first word is the first name, the rest the last name.
-    // Email-only sign-ups have no name yet; they are stored as "there" (as in "Hi there").
-    var parts = String(data.name === 'there' ? '' : data.name || '').trim().split(/\s+/);
+    var parts = String(data.name || '').trim().split(/\s+/);
     acct.elements.first_name.value = parts[0] || '';
     acct.elements.last_name.value = parts.slice(1).join(' ');
     acct.querySelector('[data-email]').textContent = data.email || '';

@@ -89,7 +89,7 @@ const GA_SCRIPT = GA_ID ? `<script>ahLate('https://www.googletagmanager.com/gtm.
 </script>` : '';
 // Countries blocked in the .htaccess (2-letter codes); edit the default list here. Env BLOCKED_COUNTRIES overrides ('' = none).
 const BLOCKED_COUNTRIES = (process.env.BLOCKED_COUNTRIES ?? 'CN').split(/[\s,]+/).map((c) => c.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c));
-const POLICY_DATE = '2026-12-30';
+const POLICY_DATE = '2026-12-23';
 // Our own cookie-free unique visitor count (supabase/functions/site-visit). VISIT_COUNT=off turns it off.
 const COUNT_VISITS = process.env.VISIT_COUNT !== 'off';
 // Browsers where the admin page has been logged into (localStorage 'ah-nocount') send nothing.
@@ -1893,19 +1893,33 @@ function signupPage(list, athletes) {
 <section class="page-head">
   <div class="eyebrow accent">Sign up</div>
   <h1>Never miss your favorites</h1>
-  <p class="lede">Give us your email and one favorite. We'll email you when they have a signing. No password needed.</p>
+  <p class="lede">Tell us who you follow. When one of your favorite teams, players or people has a signing, we'll send you an email.</p>
 </section>
 <section class="band band-tight">
   <form class="f-form f-narrow" data-form="signup" data-endpoint="${esc(FORMS_URL)}" data-supabase="${esc(SUPABASE_URL)}" data-key="${esc(SUPABASE_KEY)}" data-account="${esc(link('/account/'))}" novalidate>
     <fieldset>
-      ${field('s-email', 'Your email <span class="req">Required</span>', '<input id="s-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com">')}
+      <legend><span class="f-n">01</span>Your account</legend>
+      <div class="f-row">
+        ${field('s-first', 'First name <span class="req">Required</span>', '<input id="s-first" name="first_name" type="text" required maxlength="60" autocomplete="given-name">')}
+        ${field('s-last', 'Last name <span class="req">Required</span>', '<input id="s-last" name="last_name" type="text" required maxlength="60" autocomplete="family-name">')}
+      </div>
+      <div class="f-row">
+        ${field('s-email', 'Email (your login) <span class="req">Required</span>', '<input id="s-email" name="email" type="email" required maxlength="254" autocomplete="username">')}
+      </div>
+      <div class="f-row">
+        ${field('s-pass', 'Password <span class="req">Required</span>', '<input id="s-pass" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="s-pass-hint">', 'At least 8 characters.')}
+        ${field('s-pass2', 'Password again <span class="req">Required</span>', '<input id="s-pass2" name="password2" type="password" required maxlength="72" autocomplete="new-password">')}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="f-n">02</span>Your favorites</legend>
       <div class="f-field">
-        <label for="s-fav">Favorite team, player or person <span class="req">At least one</span></label>
+        <label for="s-fav">Add a team, player or person <span class="req">At least one</span></label>
+        <p class="f-hint fav-how" id="s-fav-hint">Start typing and pick a name, or press Add for one that isn't suggested. You can add up to 25.</p>
         <div class="fav-entry">
-          <input id="s-fav" type="text" data-suggest="add" maxlength="80" autocomplete="off" placeholder="e.g. Ken Griffey Jr." aria-describedby="s-fav-hint">
+          <input id="s-fav" type="text" data-suggest="add" maxlength="80" autocomplete="off" placeholder="e.g. Seattle Mariners or Ken Griffey Jr." aria-describedby="s-fav-hint">
           <button class="btn btn-ghost" type="button" data-fav-add>Add</button>
         </div>
-        <p class="f-hint" id="s-fav-hint">One is enough. Not in the suggestions? Type the name and press Add.</p>
         <ul class="fav-list" aria-label="Your favorites" data-fav-list></ul>
       </div>
     </fieldset>
@@ -1940,7 +1954,7 @@ function accountPage(list, athletes) {
 <section class="page-head" data-account-head hidden>
   <div class="eyebrow accent">Members</div>
   <h1 data-account-title>Log in</h1>
-  <p class="lede" data-account-lede>Log in with your email and password. No password yet? Use "Forgot password?" to set one.</p>
+  <p class="lede" data-account-lede>Log in with the email and password you signed up with.</p>
 </section>
 <section class="band band-tight" data-account data-supabase="${esc(SUPABASE_URL)}" data-key="${esc(SUPABASE_KEY)}" data-endpoint="${esc(FORMS_URL)}" data-path="${esc(BASE)}">
   <form class="f-form login-split" data-view="login" novalidate>
@@ -2287,7 +2301,7 @@ function privacyPage() {
     intro: 'Autograph Hero lists upcoming autograph signings and meet &amp; greets. We collect as little as we can, we never sell your information, and you can delete your account yourself at any time.',
     sections: [
       ['What we collect and why', `<ul>
-      <li><strong>When you sign up:</strong> your email address, the teams, players and people you pick (and your name and a password if you add them later), and when you agreed to receive alerts. We use these to email you when your favorites have a signing and to let you log in and manage your account. Your password is stored only in scrambled (hashed) form by our login provider; nobody at Autograph Hero can see it.</li>
+      <li><strong>When you sign up:</strong> your name, email address, a password, the teams, players and people you pick, and when you agreed to receive alerts. We use these to email you when your favorites have a signing and to let you log in and manage your account. Your password is stored only in scrambled (hashed) form by our login provider; nobody at Autograph Hero can see it.</li>
       <li><strong>When you log in:</strong> your login is remembered in your browser's storage on that device for up to 3 days, or until you log out, along with a copy of your favorites so the home page can show your signings. If you forget your password, we email you a link to set a new one.</li>
       <li><strong>Reminders:</strong> if you ask for a reminder on a signing page, we keep your email and which signing it's for, send one reminder email (plus a confirmation with a cancel link), and delete the record 30 days after it's sent. Deleting your account removes your reminders too.</li>
       <li><strong>The app and offline pages:</strong> your browser keeps copies of the pages you open so they work without a signal, and remembers if you closed the "Get the app" banner. These stay on your device and are never sent to us. Clearing the site's data in your browser removes them.</li>
