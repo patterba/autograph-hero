@@ -254,6 +254,7 @@
     });
   }
   acct.querySelector('[data-fav-add]').addEventListener('click', function () { addFavorite(favInput.value); favInput.focus(); });
+  favInput.addEventListener('ah-pick', function () { addFavorite(favInput.value); });
   favInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); addFavorite(favInput.value); }
   });
@@ -309,7 +310,8 @@
 
   function fill(data) {
     // Stored as one "First Last" string: the first word is the first name, the rest the last name.
-    var parts = String(data.name || '').trim().split(/\s+/);
+    // Email-only sign-ups have no name yet; they are stored as "there" (as in "Hi there").
+    var parts = String(data.name === 'there' ? '' : data.name || '').trim().split(/\s+/);
     acct.elements.first_name.value = parts[0] || '';
     acct.elements.last_name.value = parts.slice(1).join(' ');
     acct.querySelector('[data-email]').textContent = data.email || '';

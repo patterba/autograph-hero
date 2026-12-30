@@ -202,7 +202,10 @@ async function findArticle(name: string, sport: string | null) {
     if (fold(baseTitle(p.title)) !== want) continue;
     const text = p.revisions?.[0]?.slots?.main?.content || "";
     const box = infobox(text);
-    const fits = Boolean(box && (!rule || rule.infobox.test(box.type)));
+    // An actor or artist who shares a name with an athlete (Matt Ryan, Kyle Phillips): an athlete's
+    // article never fits someone known only from entertainment events.
+    const athlete = Boolean(box && Object.values(SPORT).some((r) => r !== SPORT.Wrestling && r.infobox.test(box.type)));
+    const fits = Boolean(box && (rule ? rule.infobox.test(box.type) : !(sport === "Entertainment" && athlete)));
     const hit = { title: p.title as string, box, fits };
     if (fits) return hit;
     fallback ||= hit;
@@ -243,6 +246,9 @@ async function enrich(name: string, sport: string | null, leagues: Map<string, s
   const row: Record<string, unknown> = { name, sport: sport || "Other", checked_at: now, updated_at: now, teams: [], status: "pending_review" };
   if (!hit) {
     row.review_note = "Auto lookup on approval: no Wikipedia article with this name. Check by hand.";
+  } else if (!hit.fits && sport === "Entertainment") {
+    // Don't borrow the namesake's teams, photo or spelling.
+    row.review_note = `Auto lookup on approval: "${hit.title}" is someone else with the same name; nothing copied.`;
   } else {
     const teams = hit.box ? parseTeams(hit.box.params) : [];
     for (const t of teams) t.league = leagues.get(t.team) || MAJOR[t.team] || null;
@@ -272,7 +278,7 @@ async function enrich(name: string, sport: string | null, leagues: Map<string, s
 
 // Signers of the given signings (or of all upcoming published ones) that have no athletes row.
 async function missing(signingId: number | null) {
-  let q = "signings?select=id,athlete_names,sport,title,source_id&status=eq.published";
+  let q = "signings?select=id,athlete_names,sport,autograph_type,title,source_id&status=eq.published";
   q += signingId ? `&id=eq.${signingId}` : `&or=(event_date.gte.${new Date().toISOString().slice(0, 10)},order_deadline.gte.${new Date().toISOString().slice(0, 10)})&limit=2000`;
   const sr = await db(q);
   if (!sr.ok) throw new Error(`reading signings: ${sr.status}`);
@@ -282,7 +288,7 @@ async function missing(signingId: number | null) {
   const todo = new Map<string, { name: string; sport: string | null }>();
   for (const s of signings) for (const n of s.athlete_names || []) {
     if (typeof n !== "string" || !n.trim() || have.has(fold(n)) || todo.has(fold(n))) continue;
-    todo.set(fold(n), { name: n.trim(), sport: s.sport || null });
+    todo.set(fold(n), { name: n.trim(), sport: s.sport || (s.autograph_type === "Entertainment" ? "Entertainment" : null) });
   }
   return { signings, todo: [...todo.values()] };
 }

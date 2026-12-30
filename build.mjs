@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { RARE_SIGNERS } from './rare-signers.mjs';
+import { dateRange, guestEnd } from './dates.mjs';
+import { POPULAR_NAMES } from './popular-names.mjs';
 import { findShows, MIN_GUESTS } from './shows.mjs';
 import { COLLEGES, CONFERENCES, collegesFor } from './colleges.mjs';
 import { PROMOTIONS, promotionsFor } from './promotions.mjs';
@@ -87,7 +89,7 @@ const GA_SCRIPT = GA_ID ? `<script>ahLate('https://www.googletagmanager.com/gtm.
 </script>` : '';
 // Countries blocked in the .htaccess (2-letter codes); edit the default list here. Env BLOCKED_COUNTRIES overrides ('' = none).
 const BLOCKED_COUNTRIES = (process.env.BLOCKED_COUNTRIES ?? 'CN').split(/[\s,]+/).map((c) => c.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c));
-const POLICY_DATE = '2026-12-23';
+const POLICY_DATE = '2026-12-30';
 // Our own cookie-free unique visitor count (supabase/functions/site-visit). VISIT_COUNT=off turns it off.
 const COUNT_VISITS = process.env.VISIT_COUNT !== 'off';
 // Browsers where the admin page has been logged into (localStorage 'ah-nocount') send nothing.
@@ -125,7 +127,7 @@ const COLUMNS = [
   'event_time_text', 'order_deadline', 'venue', 'city', 'state', 'price_min', 'price_max',
   'prices', 'sport', 'team_city', 'listing_url', 'image_url', 'image_source',
   'image_credit', 'image_license', 'image_page_url', 'status', 'updated_at', 'published_at',
-  'signing_types', 'is_rumor', 'source_id',
+  'signing_types', 'is_rumor', 'source_id', 'autograph_type', 'last_seen_at',
 ];
 
 // Crawlers that collect pages to train AI models or build datasets (robots.txt tokens; most also
@@ -411,12 +413,79 @@ function freePhotoFor(names, sport, athletes) {
   return null;
 }
 
+// Two people can share a name: the voice actor Kyle Phillips is not the catcher, and Matt Ryan of
+// "Constantine" is not the quarterback. The team lookup goes by name, so a row whose own sport isn't a
+// sport, for someone listed only at entertainment events, has matched the wrong article: drop its teams
+// and photo. Someone also listed by a sports source (Tino Martinez, filed under "Other") keeps them.
+function dropWrongTeams(rows, athletes) {
+  const sporty = new Set(), seen = new Set();
+  for (const r of rows) for (const n of Array.isArray(r.athlete_names) ? r.athlete_names : []) {
+    const k = String(n).trim().toLowerCase();
+    seen.add(k);
+    if (r.autograph_type !== 'Entertainment' || realSport(r.sport)) sporty.add(k);
+  }
+  for (const [k, list] of athletes) for (const a of list) {
+    if (!a.teams.length || realSport(a.sport)) continue;
+    if (String(a.sport).toLowerCase() === 'entertainment' || (seen.has(k) && !sporty.has(k))) {
+      Object.assign(a, { teams: [], image_url: null, wrongPerson: true });
+    }
+  }
+}
+
+// The same appearance is often listed on several pages (the show's site, its ticket shop). Upcoming
+// in-person rows with the same signers, day and city, from the same source or at the same venue, become
+// one listing: the row with the most detail wins, takes any time, prices or photo it lacks from the
+// others, and the other addresses forward to it (`copies`).
+function mergeCopies(list) {
+  const flat = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const score = (s) => (s.prices.length ? 4 : 0) + (s.timeText ? 2 : 0) + (s.photo ? 1 : 0) - (s.rumor ? 8 : 0);
+  const groups = new Map(), out = [];
+  for (const s of list) {
+    if (s.past || !s.inPerson || !s.eventDate || !s.city || !s.names.length) { out.push(s); continue; }
+    const key = [s.names.map(flat).sort().join('+'), s.eventDate, flat(s.city), s.state].join('|');
+    const near = (groups.get(key) || []).find((g) => g.some((x) => (x.sourceId !== null && x.sourceId === s.sourceId) || (s.venue && flat(x.venue?.split(',')[0]) === flat(s.venue.split(',')[0]))));
+    if (near) near.push(s); else groups.set(key, [...(groups.get(key) || []), [s]]);
+  }
+  for (const gs of groups.values()) for (const g of gs) {
+    g.sort((a, b) => score(b) - score(a) || a.id - b.id);
+    const [best, ...rest] = g;
+    for (const o of rest) {
+      best.timeText ||= o.timeText;
+      best.venue ||= o.venue;
+      best.deadline ||= o.deadline;
+      best.photo ||= o.photo;
+      if (!best.prices.length && o.prices.length) for (const k of ['prices', 'priceMin', 'priceMax', 'priceLow', 'priceHigh', 'baseAuto']) best[k] = o[k];
+      best.types = [...new Set([...best.types, ...o.types])].filter((t, _, a) => t !== 'unknown' || a.length === 1);
+      best.mailIn = best.types.includes('mail-in');
+      if (o.checked && (!best.checked || o.checked > best.checked)) best.checked = o.checked;
+    }
+    best.location = [best.venue, best.city, best.state].filter(Boolean).join(', ');
+    best.copies = rest;
+    out.push(best);
+  }
+  return out;
+}
+
+const cityKey = (c) => String(c || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+// data/cities.json: state → city → [lat, lon], averaged from ZIP code centers (same data as assets/zips/).
+const CITIES = JSON.parse(readFileSync(path.join(ROOT, 'data/cities.json'), 'utf8'));
+Object.assign(CITIES.MD, { 'national harbor': [38.78, -77.02] });
+Object.assign(CITIES.WA, { 'lake forest park': [47.76, -122.28] });
+Object.assign(CITIES.IL, { rosemont: [41.99, -87.87] });
+function latLon(city, state) {
+  const k = cityKey(city), st = CITIES[stateCode(state) || ''];
+  return k && st ? st[k] || st[k.replace(/^st /, 'saint ')] || st[k.replace(/^saint /, 'st ')] || null : null;
+}
+
 function shape(row, athletes) {
   const names = Array.isArray(row.athlete_names) ? row.athlete_names.filter((n) => typeof n === 'string' && n.trim()) : [];
   const name = joinNames(names) || row.title || 'Autograph signing';
   const eventDate = isDate(row.event_date) ? row.event_date : null;
   const deadline = isDate(row.order_deadline) ? row.order_deadline : null;
   const sortDate = eventDate || deadline;
+  // Last day of a multi-day show, so it stays listed until it's over.
+  const endDate = eventDate ? guestEnd(row.event_date_text, eventDate) : null;
+  const range = dateRange(row.event_date_text, eventDate);
   // A signing can be several things at once (in person AND mail-in): signing_types lists them,
   // signing_type is the primary one.
   const listed = [...new Set((Array.isArray(row.signing_types) ? row.signing_types : []).filter((t) => typeof t === 'string' && TYPE_LABEL[t]))];
@@ -475,12 +544,19 @@ function shape(row, athletes) {
     deadline,
     deadlinePassed: Boolean(deadline && deadline < TODAY),
     sortDate,
+    endDate,
+    showStart: range?.start || eventDate,
+    showEnd: range?.end || eventDate,
+    // When the crawl last found this listing on the organizer's page (Pacific day).
+    checked: row.last_seen_at && Number.isFinite(Date.parse(row.last_seen_at)) ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(row.last_seen_at)) : null,
+    copies: [],
     // Over: the date has gone by, or the weekly crawl has marked it past.
-    past: row.status === 'past' || !(sortDate && sortDate >= TODAY),
+    past: row.status === 'past' || !(sortDate && (endDate || sortDate) >= TODAY),
     venue: row.venue || null,
     city: row.city || null,
     state: row.state || null,
     place,
+    ll: latLon(row.city, row.state),
     location: [row.venue, row.city, row.state].filter(Boolean).join(', '),
     priceMin,
     priceMax,
@@ -521,6 +597,7 @@ const ICON = {
   pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  flag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>',
   bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   // Full logo: "Autograph" in brush script over block-letter HERO, with a cape on the H. The script is live text in
   // Yellowtail (loaded with the other fonts); its outline color comes from site.css. The favicon (assets/logo.svg) is the caped H alone.
@@ -580,9 +657,11 @@ function whereLine(s) {
   return s.venue || s.place || (s.source ? `Via ${s.source}` : 'Location on organizer page');
 }
 
+// "Jan 8–10", "Jul 29–Aug 1"
+const spanDate = (a, b) => `${fmt(a, { month: 'short', day: 'numeric' })}–${fmt(b, a.slice(0, 7) === b.slice(0, 7) ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}`;
 function whenLine(s) {
   if (s.past) return s.eventDate ? mdy(s.eventDate) : s.deadline ? `Ended ${mdy(s.deadline)}` : 'Past signing';
-  if (s.eventDate) return shortDate(s.eventDate);
+  if (s.eventDate) return s.endDate > s.eventDate ? spanDate(s.eventDate, s.endDate) : shortDate(s.eventDate);
   if (s.deadline) return `Order by ${fmt(s.deadline, { month: 'short', day: 'numeric' })}`;
   return s.eventDateText || 'Date to be announced';
 }
@@ -594,7 +673,7 @@ function priceLine(s) {
 
 function card(s) {
   const q = [s.name, s.title, s.venue, s.city, s.state, s.sport, s.teamCity, ...s.teams, s.source].filter(Boolean).join(' ').toLowerCase();
-  return `<a class="card" href="${esc(link(`/signing/${s.slug}/`))}" data-q="${esc(q)}" data-sport="${esc(s.sport || '')}" data-cat="${esc(s.category || '')}" data-type="${esc(s.types.join(' '))}" data-state="${esc(s.state || '')}" data-teams="${esc([...new Set(s.teams.map((t) => FRANCHISE_OF[t] || t))].join('|'))}" data-price="${s.priceLow ?? ''}" data-added="${s.publishedAt || ''}">
+  return `<a class="card" href="${esc(link(`/signing/${s.slug}/`))}" data-q="${esc(q)}" data-sport="${esc(s.sport || '')}" data-cat="${esc(s.category || '')}" data-type="${esc(s.types.join(' '))}" data-state="${esc(s.state || '')}" data-teams="${esc([...new Set(s.teams.map((t) => FRANCHISE_OF[t] || t))].join('|'))}" data-price="${s.priceLow ?? ''}" data-date="${s.sortDate || ''}" data-end="${s.endDate || s.sortDate || ''}"${s.ll && !s.mailOnly ? ` data-ll="${s.ll.join(',')}"` : ''} data-added="${s.publishedAt || ''}">
   <div class="card-photo">${photo(s)}${badge(s)}</div>
   <div class="card-body">
     <div class="eyebrow">${esc([s.sport, s.primaryTeam].filter(Boolean).join(' · ') || 'Autographs')}</div>
@@ -838,12 +917,16 @@ ${admin ? '' : ADSENSE_SCRIPT}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header"><noscript><style>.site-header nav,.site-header .header-actions{display:flex!important}</style></noscript>
   <div class="brand-wrap">
     <a class="brand" href="${esc(link('/'))}">${ICON.logo}</a>
     <p class="brand-tagline">Built by collectors <span>for collectors</span></p>
   </div>
-  <nav aria-label="Main">
+  <div class="phone-actions">
+    <a class="btn btn-ink btn-sm" href="${esc(link('/signup/'))}">Sign Up</a>
+    <button class="btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="site-nav" onclick="var o=this.closest('.site-header').classList.toggle('is-open');this.setAttribute('aria-expanded',o)">Menu</button>
+  </div>
+  <nav aria-label="Main" id="site-nav">
     <a href="${esc(link('/events/'))}"${pathname === '/events/' ? ' aria-current="page"' : ''}>All Signings</a>
     <a href="${esc(link('/events/?type=public'))}">In Person</a>
     <a href="${esc(link('/events/?type=mail-in'))}">Mail-In</a>
@@ -864,7 +947,7 @@ ${pathname === '/add/' || admin ? '' : `<div class="submit-bar" hidden>
   <span>Know a signing we're missing?</span>
   <a class="btn btn-accent btn-sm" href="${esc(link('/add/'))}">${ICON.plus}Submit A Signing</a>
 </div>
-<script>(function(){var bar=document.querySelector('.submit-bar'),top=document.querySelector('.header-actions');if(!bar||!top||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){bar.hidden=e[0].isIntersecting}).observe(top)})();</script>`}
+<script>(function(){var bar=document.querySelector('.submit-bar'),top=document.querySelector('.site-header');if(!bar||!top||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){bar.hidden=e[0].isIntersecting}).observe(top)})();</script>`}
 <footer class="site-footer">
   <div class="footer-brand">
     <div class="brand">${ICON.logo}</div>
@@ -882,7 +965,8 @@ ${pathname === '/add/' || admin ? '' : `<div class="submit-bar" hidden>
   <p class="small footer-links"><a href="${esc(link('/about/'))}">About</a><a href="${esc(link('/contact/'))}">Contact</a><a href="${esc(link('/faq/'))}">FAQ</a><a href="${esc(link('/articles/'))}">Articles</a><a href="${esc(link('/shows/'))}">Show Calendar</a><a href="${esc(link('/archive/'))}">Signing Archives</a><a href="${esc(link('/autographs/'))}">Signers A–Z</a><a href="${esc(link('/teams/'))}">Teams A–Z</a><a href="${esc(link('/colleges/'))}">College Teams</a><a href="${esc(link('/states/'))}">Signings by State</a><a href="${esc(link('/account/'))}" data-login-link data-login-short><span data-login-label>Log In</span></a><a href="${esc(link('/app/'))}">Get the App</a><a href="${esc(link('/terms/'))}">Terms</a><a href="${esc(link('/privacy/'))}">Privacy</a><a href="${esc(link('/photo-credits/'))}">Photo credits</a></p>
   <p class="mono small">Updated ${esc(longDate(TODAY))}</p>
 ${IMPACT_TEXT && pathname === '/' ? `  <p class="mono small">Impact-Site-Verification: ${esc(IMPACT_TEXT)}</p>\n` : ''}</footer>
-${script ? `<script src="${esc(asset('/assets/site.js'))}" defer></script>` : ''}
+${admin ? '' : `<script src="${esc(asset('/assets/suggest.js'))}" data-names="${esc(link('/fav-names.json'))}" defer></script>`}
+${script ? `<script src="${esc(asset('/assets/site.js'))}" data-zips="${esc(link('/assets/zips/'))}" defer></script>` : ''}
 ${forms ? `<script src="${esc(asset('/assets/forms.js'))}" defer></script>` : ''}
 ${captcha ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 ${account ? `<script src="${esc(asset('/assets/account.js'))}" defer></script>` : ''}
@@ -910,7 +994,7 @@ function gateBox() {
   <p class="gate-lede">Get a weekly email when your favorite teams, players, actors and artists announce signings.</p>
   <form class="gate-form" data-gate-form novalidate>
     <label for="gate-fav">Add teams, players, actors or artists</label>
-    <input id="gate-fav" type="search" placeholder="Search a favorite" autocomplete="off">
+    <input id="gate-fav" type="search" data-suggest="fill" placeholder="Search a favorite" autocomplete="off">
     <div class="gate-chips">${picks}</div>
     <div class="gate-row">
       <label for="gate-email" class="gate-sr">Email</label>
@@ -941,8 +1025,6 @@ function homePage(list) {
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const addedCount = list.filter((s) => s.publishedAt && s.publishedAt >= weekAgo).length;
   const mailCount = list.filter((s) => s.mailIn).length;
-  const suggest = [...new Set(list.flatMap((s) => [...s.names, ...(s.teams || [])]))]
-    .filter((o) => typeof o === 'string' && o.trim()).sort((a, b) => a.localeCompare(b)).slice(0, 300);
   const stat = (n, label) => `<div class="pass-stat"><span class="pass-num">${n}</span><span class="pass-label">${label}</span></div>`;
   const feature = `<div class="feature pass">
       <div class="pass-top">
@@ -955,36 +1037,29 @@ function homePage(list) {
       </div>
       <div class="tear"></div>
       <form class="feature-body pass-form" action="${esc(link('/signup/'))}" method="get">
-        <div class="feature-name">Never Miss A Signing</div>
+        <div class="feature-name">Get Signing Alerts</div>
         <p class="muted">Tell us who you collect. We'll email you when they sign. <strong>No Subscription Needed!</strong></p>
         <label class="sr-only" for="pass-fav">Favorite team, player or person</label>
-        <input class="pass-input" id="pass-fav" name="fav" type="text" list="pass-fav-list" placeholder="Team, player or person" autocomplete="off" maxlength="80">
+        <input class="pass-input" id="pass-fav" name="fav" type="text" data-suggest="fill" placeholder="Team, player or person" autocomplete="off" maxlength="80">
         <label class="sr-only" for="pass-email">Email address</label>
         <div class="pass-row">
           <!-- No name on purpose: assets/app.js hands the email to /signup/ through sessionStorage, so it never lands in the address bar, history or logs. -->
           <input class="pass-input" id="pass-email" type="email" placeholder="Email address" autocomplete="email" inputmode="email" maxlength="254" required>
           <button class="btn btn-accent" type="submit">${ICON.bell}Sign Up</button>
         </div>
-        <datalist id="pass-fav-list">${suggest.map((o) => `<option value="${esc(o)}">`).join('')}</datalist>
       </form>
     </div>`;
 
   const body = `
+<div class="home">
 <section class="hero">
   <div class="hero-top">
     <div class="hero-copy">
-      <div class="eyebrow">Signings · Meet &amp; greets · Mail-ins</div>
-      <h1>Meet the people <span class="accent">you root for.</span></h1>
-      <p class="lede">Find upcoming autograph signings with athletes and celebrities, in person or by mail. See dates, prices and order deadlines in one place, then save them to your calendar.</p>
+      <h1>Never miss an <span class="accent">autograph signing.</span></h1>
+      <p class="lede">Search ${list.length.toLocaleString('en-US')} upcoming signings with athletes and celebrities, in person or by mail.</p>
     </div>
     ${feature}
   </div>
-  ${categories.length ? `<div class="hero-browse">
-    <div class="section-head"><h2>Browse by category</h2></div>
-    <div class="tiles">
-      ${categories.map(([c, n]) => `<a class="tile" href="${esc(link(categoryPath(c)))}"><span class="tile-name">${esc(c)}</span><span class="mono">${n} signing${n === 1 ? '' : 's'} ${ICON.arrow}</span></a>`).join('\n      ')}
-    </div>
-  </div>` : ''}
   <form class="search" role="search" action="${esc(link('/events/'))}" method="get">
     <div class="field grow">
       <label for="h-q">Who</label>
@@ -1016,9 +1091,15 @@ function homePage(list) {
     <button class="btn btn-accent" type="submit">${ICON.search}Search signings</button>
   </form>
   ${statePageLink('h-state-page')}
+  ${categories.length ? `<div class="hero-browse">
+    <div class="section-head"><h2>Browse by category</h2></div>
+    <div class="tiles">
+      ${categories.map(([c, n]) => `<a class="tile" href="${esc(link(categoryPath(c)))}"><span class="tile-name">${esc(c)}</span><span class="mono">${n} signing${n === 1 ? '' : 's'} ${ICON.arrow}</span></a>`).join('\n      ')}
+    </div>
+  </div>` : ''}
 </section>
 
-<section class="band">
+<section class="band home-feed">
   <div class="section-head">
     <div>
       <h2>Coming up</h2>
@@ -1046,6 +1127,7 @@ ${moreCard(list.length, list.length - soon.length)}</div>${feedBanner()}` : '<p 
     </div>
   </div>
 </section>
+</div>
 
 <section class="band">
   <div class="cta-pair">
@@ -1158,6 +1240,7 @@ function eventsPage(list) {
       <label for="f-q">Search</label>
       <input id="f-q" name="q" type="search" placeholder="Player, team or city" autocomplete="off">
     </div>
+    <button class="btn btn-ghost filters-more" type="button" data-filters-more aria-expanded="false">More filters</button>
     <div class="field">
       <label for="f-type">Type</label>
       <select id="f-type" name="type">
@@ -1179,8 +1262,36 @@ function eventsPage(list) {
         ${states.map(([st]) => stateOption(st)).join('')}
       </select>
     </div>
+    <div class="field">
+      <label for="f-when">When</label>
+      <select id="f-when" name="when">
+        <option value="">Any date</option>
+        <option value="weekend">This weekend</option>
+        <option value="7">Next 7 days</option>
+        <option value="30">Next 30 days</option>
+        <option value="90">Next 3 months</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-price">Price</label>
+      <select id="f-price" name="price" aria-describedby="filter-note">
+        <option value="">Any price</option>
+        ${[25, 50, 100, 200].map((n) => `<option value="${n}">$${n} or less</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-zip">Near ZIP code</label>
+      <input id="f-zip" name="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 98101" autocomplete="postal-code" aria-describedby="filter-note">
+    </div>
+    <div class="field">
+      <label for="f-miles">Within</label>
+      <select id="f-miles" name="miles">
+        ${[25, 50, 100, 250].map((n) => `<option value="${n}"${n === 100 ? ' selected' : ''}>${n} miles</option>`).join('')}
+      </select>
+    </div>
     <button class="btn btn-ghost" type="reset">Clear</button>
   </form>
+  <p class="small filter-note" id="filter-note" role="status" hidden></p>
   <p class="muted" id="count" aria-live="polite">${list.length} signing${list.length === 1 ? '' : 's'}</p>
   ${statePageLink('f-state-page')}
   <div class="grid" id="results">${list.map((s, i) => (ADS_ON && i >= 7 && (i - 7) % 12 === 0 ? adCard(eventsAdSlot((i - 7) / 12)) : '') + card(s)).join('\n')}</div>
@@ -1209,6 +1320,7 @@ function calendarFor(s) {
   const date = s.eventDate || (s.deadline && !s.deadlinePassed ? s.deadline : null);
   if (!date) return null;
   const isDeadline = !s.eventDate;
+  const last = isDeadline ? date : s.endDate;
   const title = isDeadline ? `Order deadline: ${s.name} autograph signing` : `${s.name} autograph signing`;
   const details = [
     s.timeText ? `Time: ${s.timeText}` : null,
@@ -1216,7 +1328,7 @@ function calendarFor(s) {
     s.listingUrl ? `Details: ${s.listingUrl}` : null,
     'Confirm details with the organizer before you go.',
   ].filter(Boolean).join('\n');
-  const g = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${compact(date)}/${compact(nextDay(date))}`, details });
+  const g = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${compact(date)}/${compact(nextDay(last))}`, details });
   if (s.location) g.set('location', s.location);
   const ics = (v) => String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
   const file = [
@@ -1224,7 +1336,7 @@ function calendarFor(s) {
     `UID:signing-${s.id}@autographhero.com`,
     `DTSTAMP:${compact(TODAY)}T000000Z`,
     `DTSTART;VALUE=DATE:${compact(date)}`,
-    `DTEND;VALUE=DATE:${compact(nextDay(date))}`,
+    `DTEND;VALUE=DATE:${compact(nextDay(last))}`,
     `SUMMARY:${ics(title)}`,
     `DESCRIPTION:${ics(details)}`,
     s.location ? `LOCATION:${ics(s.location)}` : null,
@@ -1241,7 +1353,7 @@ function signingMeta(s) {
   const where = s.inPerson && s.place ? ` in ${s.place}` : '';
   const title = `${s.name} ${KIND[s.type]}${where}${s.eventDate ? ` (${mdy(s.eventDate)})` : ''}`;
   const venue = s.venue ? s.venue.split(',')[0] : null;
-  const on = s.eventDate ? ` on ${shortDate(s.eventDate)}${s.timeText && s.inPerson ? `, ${s.timeText}` : ''}` : '';
+  const on = s.eventDate ? ` on ${s.endDate > s.eventDate ? spanDate(s.eventDate, s.endDate) : shortDate(s.eventDate)}${s.timeText && s.inPerson ? `, ${s.timeText}` : ''}` : '';
   const by = s.deadline && !s.deadlinePassed && s.deadline !== s.eventDate ? ` Order by ${fmt(s.deadline, { month: 'short', day: 'numeric' })}.` : '';
   const lead = {
     public: `Meet ${s.name}${venue ? ` at ${venue}` : ''}${s.place ? `, ${s.place}` : ''}${on}.`,
@@ -1347,8 +1459,8 @@ function zonedIso(day, time, tz) {
 /** Start/end for the Event: with a time and offset when the time text has one, else the date alone. */
 function eventTimes(s) {
   const tz = zoneFor(s);
-  const clock = tz ? eventClock(s.timeText) : null;
-  if (!clock) return { startDate: s.eventDate, endDate: s.eventDate };
+  const clock = tz && s.endDate === s.eventDate ? eventClock(s.timeText) : null;
+  if (!clock) return { startDate: s.eventDate, endDate: s.endDate };
   return { startDate: zonedIso(s.eventDate, clock.start, tz), endDate: clock.end ? zonedIso(s.eventDate, clock.end, tz) : undefined };
 }
 /** "Carl's Cards & Collectibles, 22 West Eagle Road" → name + street; a bare street is both. */
@@ -1590,8 +1702,8 @@ function signingPage(s, list) {
   const mapUrl = s.location && !s.mailOnly ? `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: s.location })}` : null;
   const credit = creditLine(s.photo, 'credit-main') + creditLine(s.photoFallback, 'credit-fb', true);
   const rows = [
-    s.eventDate ? ['Date', longDate(s.eventDate)] : s.eventDateText ? ['Date', s.eventDateText] : null,
-    s.timeText ? ['Time', s.timeText] : null,
+    s.eventDate ? (s.endDate > s.eventDate ? ['Dates', `${longDate(s.eventDate)} to ${longDate(s.endDate)}`] : ['Date', longDate(s.eventDate)]) : s.eventDateText ? ['Date', s.eventDateText] : null,
+    s.timeText ? ['Time', s.timeText] : s.inPerson && s.eventDate && !s.past ? ['Time', 'Not listed yet. Check the organizer\'s page or flyer.'] : null,
     s.deadline ? ['Order by', `${longDate(s.deadline)}${s.deadlinePassed ? ' (passed)' : ''}`] : null,
     s.venue ? ['Venue', s.venue] : null,
     s.place ? ['City', s.city && stateCode(s.state) && !s.mailOnly
@@ -1655,7 +1767,11 @@ ${ebay ? ebay.top : ''}
       ${mapUrl && !s.past ? `<a class="maplink" href="${esc(mapUrl)}" rel="noopener" target="_blank">${ICON.pin}Open in Google Maps</a>` : ''}
       ${s.names.length ? `<a class="maplink" href="${esc(link(`/signup/?fav=${encodeURIComponent(s.names[0])}`))}">${ICON.bell}Email me when ${esc(s.names[0])} signs again</a>` : ''}
       ${s.names.filter((n) => slugify(n)).map((n) => `<a class="maplink" href="${esc(link(signerPath(slugify(n))))}">${ICON.arrow}All ${esc(n)} signings</a>`).join('\n      ')}
-      <p class="muted small">Details can change. Confirm with the organizer before you order or travel.</p>
+      <div class="checked">
+        ${s.checked && s.listingUrl ? `<p class="small"><strong>Last checked ${esc(mdy(s.checked))}</strong> against the organizer's page.</p>` : ''}
+        <p class="muted small">Details can change. Confirm with the organizer before you order or travel.</p>
+        <a class="btn btn-ghost btn-sm" href="${esc(link(`/contact/?${new URLSearchParams({ topic: 'a signing', signing: String(s.id), about: `${s.name}${s.sortDate ? `, ${mdy(s.sortDate)}` : ''}` })}`))}" rel="nofollow">${ICON.flag}Report a mistake</a>
+      </div>
     </div>
   </aside>
 </section>
@@ -1766,43 +1882,30 @@ function favOptions(list, athletes) {
     for (const t of Array.isArray(a.teams) ? a.teams : []) if (t?.team) options.add(t.team);
   }
   for (const s of list) for (const n of s.names) options.add(n);
+  for (const lg of LEAGUES) for (const t of lg.teams) options.add(t);
+  const have = new Set([...options].map(slugify));
+  for (const n of [...RARE_SIGNERS.map((r) => r.name), ...POPULAR_NAMES]) if (!have.has(slugify(n))) { have.add(slugify(n)); options.add(n); }
   return [...options].filter((o) => typeof o === 'string' && o.trim()).sort((a, b) => a.localeCompare(b));
 }
 
 function signupPage(list, athletes) {
-  const sorted = favOptions(list, athletes);
   const body = `
 <section class="page-head">
   <div class="eyebrow accent">Sign up</div>
   <h1>Never miss your favorites</h1>
-  <p class="lede">Tell us who you follow. When one of your favorite teams, players or people has a signing, we'll send you an email.</p>
+  <p class="lede">Give us your email and one favorite. We'll email you when they have a signing. No password needed.</p>
 </section>
 <section class="band band-tight">
   <form class="f-form f-narrow" data-form="signup" data-endpoint="${esc(FORMS_URL)}" data-supabase="${esc(SUPABASE_URL)}" data-key="${esc(SUPABASE_KEY)}" data-account="${esc(link('/account/'))}" novalidate>
     <fieldset>
-      <legend><span class="f-n">01</span>Your account</legend>
-      <div class="f-row">
-        ${field('s-first', 'First name <span class="req">Required</span>', '<input id="s-first" name="first_name" type="text" required maxlength="60" autocomplete="given-name">')}
-        ${field('s-last', 'Last name <span class="req">Required</span>', '<input id="s-last" name="last_name" type="text" required maxlength="60" autocomplete="family-name">')}
-      </div>
-      <div class="f-row">
-        ${field('s-email', 'Email (your login) <span class="req">Required</span>', '<input id="s-email" name="email" type="email" required maxlength="254" autocomplete="username">')}
-      </div>
-      <div class="f-row">
-        ${field('s-pass', 'Password <span class="req">Required</span>', '<input id="s-pass" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="s-pass-hint">', 'At least 8 characters.')}
-        ${field('s-pass2', 'Password again <span class="req">Required</span>', '<input id="s-pass2" name="password2" type="password" required maxlength="72" autocomplete="new-password">')}
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend><span class="f-n">02</span>Your favorites</legend>
+      ${field('s-email', 'Your email <span class="req">Required</span>', '<input id="s-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com">')}
       <div class="f-field">
-        <label for="s-fav">Add a team, player or person <span class="req">At least one</span></label>
-        <p class="f-hint fav-how" id="s-fav-hint">Choose from the list or add your own manually, then press Add. You can add up to 25.</p>
+        <label for="s-fav">Favorite team, player or person <span class="req">At least one</span></label>
         <div class="fav-entry">
-          <input id="s-fav" type="text" list="fav-options" maxlength="80" autocomplete="off" placeholder="e.g. Denver Broncos or John Elway" aria-describedby="s-fav-hint">
+          <input id="s-fav" type="text" data-suggest="add" maxlength="80" autocomplete="off" placeholder="e.g. Ken Griffey Jr." aria-describedby="s-fav-hint">
           <button class="btn btn-ghost" type="button" data-fav-add>Add</button>
         </div>
-        <datalist id="fav-options">${sorted.map((o) => `<option value="${esc(o)}"></option>`).join('')}</datalist>
+        <p class="f-hint" id="s-fav-hint">One is enough. Not in the suggestions? Type the name and press Add.</p>
         <ul class="fav-list" aria-label="Your favorites" data-fav-list></ul>
       </div>
     </fieldset>
@@ -1830,7 +1933,6 @@ function favoriteCards(list) {
 }
 
 function accountPage(list, athletes) {
-  const sorted = favOptions(list, athletes);
   const feedCards = favoriteCards(list);
   const pw = (id, name, label, auto, hint = '') =>
     field(id, label, `<input id="${id}" name="${name}" type="password" required ${auto === 'new-password' ? 'minlength="8" ' : ''}maxlength="72" autocomplete="${auto}"${hint ? ` aria-describedby="${id}-hint"` : ''}>`, hint);
@@ -1838,7 +1940,7 @@ function accountPage(list, athletes) {
 <section class="page-head" data-account-head hidden>
   <div class="eyebrow accent">Members</div>
   <h1 data-account-title>Log in</h1>
-  <p class="lede" data-account-lede>Log in with the email and password you signed up with.</p>
+  <p class="lede" data-account-lede>Log in with your email and password. No password yet? Use "Forgot password?" to set one.</p>
 </section>
 <section class="band band-tight" data-account data-supabase="${esc(SUPABASE_URL)}" data-key="${esc(SUPABASE_KEY)}" data-endpoint="${esc(FORMS_URL)}" data-path="${esc(BASE)}">
   <form class="f-form login-split" data-view="login" novalidate>
@@ -1912,12 +2014,11 @@ function accountPage(list, athletes) {
       <legend><span class="f-n">02</span>Your favorites</legend>
       <div class="f-field">
         <label for="m-fav">Add a team, player or person</label>
-        <p class="f-hint fav-how" id="m-fav-hint">Choose from the list or add your own manually, then press Add.</p>
+        <p class="f-hint fav-how" id="m-fav-hint">Start typing and pick a name, or press Add for one that isn't suggested.</p>
         <div class="fav-entry">
-          <input id="m-fav" type="text" list="m-fav-options" maxlength="80" autocomplete="off" placeholder="e.g. Denver Broncos or John Elway" aria-describedby="m-fav-hint">
+          <input id="m-fav" type="text" data-suggest="add" maxlength="80" autocomplete="off" placeholder="e.g. Denver Broncos or John Elway" aria-describedby="m-fav-hint">
           <button class="btn btn-ghost" type="button" data-fav-add>Add</button>
         </div>
-        <datalist id="m-fav-options">${sorted.map((o) => `<option value="${esc(o)}"></option>`).join('')}</datalist>
         <ul class="fav-list" aria-label="Your favorites" data-fav-list></ul>
       </div>
       <label class="f-check"><input type="checkbox" name="alerts"> Email me when my favorites have a signing.</label>
@@ -2186,7 +2287,7 @@ function privacyPage() {
     intro: 'Autograph Hero lists upcoming autograph signings and meet &amp; greets. We collect as little as we can, we never sell your information, and you can delete your account yourself at any time.',
     sections: [
       ['What we collect and why', `<ul>
-      <li><strong>When you sign up:</strong> your name, email address, a password, the teams, players and people you pick, and when you agreed to receive alerts. We use these to email you when your favorites have a signing and to let you log in and manage your account. Your password is stored only in scrambled (hashed) form by our login provider; nobody at Autograph Hero can see it.</li>
+      <li><strong>When you sign up:</strong> your email address, the teams, players and people you pick (and your name and a password if you add them later), and when you agreed to receive alerts. We use these to email you when your favorites have a signing and to let you log in and manage your account. Your password is stored only in scrambled (hashed) form by our login provider; nobody at Autograph Hero can see it.</li>
       <li><strong>When you log in:</strong> your login is remembered in your browser's storage on that device for up to 3 days, or until you log out, along with a copy of your favorites so the home page can show your signings. If you forget your password, we email you a link to set a new one.</li>
       <li><strong>Reminders:</strong> if you ask for a reminder on a signing page, we keep your email and which signing it's for, send one reminder email (plus a confirmation with a cancel link), and delete the record 30 days after it's sent. Deleting your account removes your reminders too.</li>
       <li><strong>The app and offline pages:</strong> your browser keeps copies of the pages you open so they work without a signal, and remembers if you closed the "Get the app" banner. These stay on your device and are never sent to us. Clearing the site's data in your browser removes them.</li>
@@ -3511,6 +3612,9 @@ async function put(rel, content) {
   await writeFile(file, content);
 }
 
+// A merged copy's old address: sends people and search engines on to the listing that was kept.
+const forwardPage = (to) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | ${SITE_NAME}</title><link rel="canonical" href="${esc(abs(to))}"><meta http-equiv="refresh" content="0; url=${esc(link(to))}"></head><body><p>This signing moved: <a href="${esc(link(to))}">see it here</a>.</p></body></html>`;
+
 async function main() {
   const [rows, athletes, schools] = await Promise.all([loadSignings(), loadAthletes(), loadSchools()]);
   // Never publish an empty site: if the database hands back nothing (a wrong key, or public
@@ -3518,7 +3622,8 @@ async function main() {
   if (!rows.some((r) => r.status === 'published')) throw new Error('Supabase returned no published signings; not publishing an empty site. Check the SUPABASE_READ_KEY secret.');
   await writeBuildInfo(rows);
   MAJOR_TEAMS = majorTeams(athletes);
-  const all = rows.map((row) => shape(row, athletes)).filter((s) => s.sortDate);
+  dropWrongTeams(rows, athletes);
+  const all = mergeCopies(rows.map((row) => shape(row, athletes)).filter((s) => s.sortDate));
   const sportyHosts = sportsHosts(all);
   for (const s of all) s.category = categoryOf(s, athletes, sportyHosts);
   // Best-known sport per signing: the listing's own, else the signer's from public.athletes.
@@ -3538,10 +3643,13 @@ async function main() {
   // (inlined they made the home page ~1 MB).
   await put('feed-cards.html', favoriteCards(list));
   await put('events/index.html', eventsPage(list));
+  // Names for the favorites boxes (assets/suggest.js), fetched when someone starts typing.
+  await put('fav-names.json', JSON.stringify({ popular: [...RARE_SIGNERS.map((r) => r.name), ...POPULAR_NAMES, 'Ken Griffey Sr.', ...LEAGUES.flatMap((lg) => lg.teams)], names: favOptions(list, athletes) }));
   for (const s of list) {
     const { html, ics } = signingPage(s, list);
     await put(`signing/${s.slug}/index.html`, html);
     if (ics) await put(`signing/${s.slug}/event.ics`, ics);
+    for (const c of s.copies) await put(`signing/${c.slug}/index.html`, forwardPage(`/signing/${s.slug}/`));
   }
   // Past signings keep their pages, so old links and search results still work.
   for (const s of archive) await put(`signing/${s.slug}/index.html`, signingPage(s, list).html);

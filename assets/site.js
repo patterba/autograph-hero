@@ -6,7 +6,15 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll('#results .card:not(.card-ad)'));
   var count = document.getElementById('count');
   var empty = document.getElementById('empty');
-  var keys = ['q', 'what', 'type', 'state'];
+  var keys = ['q', 'what', 'type', 'state', 'when', 'price'];
+  var note = document.getElementById('filter-note');
+  var zipBase = document.currentScript.getAttribute('data-zips');
+  var fold = window.ahMatch.fold, near = window.ahMatch.near;
+  // Search words per card, once, with accents and punctuation folded ("Acuña Jr." = "acuna jr").
+  cards.forEach(function (c) { c.ahQ = fold(c.getAttribute('data-q')); });
+  var vocab = {};
+  cards.forEach(function (c) { c.ahQ.split(' ').forEach(function (w) { vocab[w] = 1; }); });
+  vocab = Object.keys(vocab);
   // Category names in the "What" picker match data-cat; any other value is a sport (data-sport).
   var CATEGORIES = ['Sports', 'Entertainment', 'Musicians', 'Authors', 'Artists'];
 
@@ -77,8 +85,61 @@
     if (!e.key || e.key === 'ah-session') apply();
   });
 
+  // ---- ZIP code distance. The ZIP is looked up in a file on this site, in the browser; it is never
+  // sent anywhere or put in the address bar.
+  var zips = {}, here = null, zipState = '';
+  function readZip() {
+    var z = form.elements.zip.value.trim();
+    here = null; zipState = '';
+    if (!z) return;
+    if (!/^\d{5}$/.test(z)) { zipState = 'short'; return; }
+    var file = zips[z[0]];
+    if (file) {
+      here = file.data ? (file.data[z.slice(1, 3)] || {})[z.slice(3)] || null : null;
+      zipState = here ? 'ok' : file.data ? 'unknown' : file.failed ? 'failed' : 'loading';
+      return;
+    }
+    zipState = 'loading';
+    file = zips[z[0]] = {};
+    fetch(zipBase + z[0] + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { file.data = d; }).catch(function () { file.failed = true; }).then(apply);
+  }
+  function miles(a, b) {
+    var r = Math.PI / 180, x = Math.sin((b[0] - a[0]) * r / 2), y = Math.sin((b[1] - a[1]) * r / 2);
+    return 7918 * Math.asin(Math.sqrt(x * x + Math.cos(a[0] * r) * Math.cos(b[0] * r) * y * y));
+  }
+  // ---- Dates: [first, last] day wanted, as YYYY-MM-DD in the visitor's own time zone.
+  function day(add) {
+    var d = new Date(); d.setDate(d.getDate() + add);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function span(v) {
+    if (!v) return null;
+    if (v !== 'weekend') return [day(0), day(Number(v))];
+    var w = new Date().getDay(); // Friday to Sunday; already the weekend = what's left of it
+    return [day(w === 0 || w >= 5 ? 0 : 5 - w), day(w === 0 ? 0 : 7 - w)];
+  }
+
   function apply() {
-    var q = form.elements.q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var q = fold(form.elements.q.value).split(' ').filter(Boolean);
+    // Nothing for the exact spelling: accept close spellings ("vasilevsky" finds Vasilevskiy).
+    var close = null;
+    function finds(c, w) { return c.ahQ.indexOf(w) !== -1; }
+    if (q.length && !cards.some(function (c) { return q.every(function (w) { return finds(c, w); }); })) {
+      close = {};
+      q.forEach(function (w) { close[w] = vocab.filter(function (x) { return near(w, x); }); });
+    }
+    function matches(c) {
+      return q.every(function (w) {
+        if (finds(c, w)) return true;
+        return !!close && (' ' + c.ahQ + ' ').split(' ').some(function (x) { return x && close[w].indexOf(x) !== -1; });
+      });
+    }
+    readZip();
+    var within = Number(form.elements.miles.value) || 100;
+    var dates = span(form.elements.when.value);
+    var top = Number(form.elements.price.value) || 0;
+    var unpriced = 0;
     var type = form.elements.type.value;
     var what = form.elements.what.value;
     var byCat = CATEGORIES.indexOf(what) !== -1;
@@ -88,20 +149,38 @@
     // data-type is a space-separated list: a signing can be in person and mail-in.
     function hasType(c, t) { return (c.getAttribute('data-type') || '').split(' ').indexOf(t) !== -1; }
     cards.forEach(function (c) {
-      var hay = c.getAttribute('data-q') || '';
-      var hit = q.every(function (w) { return hay.indexOf(w) !== -1; });
+      var hit = matches(c);
       if (hit) searchHits++;
       var ok = hit &&
         (!type || hasType(c, type)) &&
         (!what || (byCat ? c.getAttribute('data-cat') === what : (c.getAttribute('data-sport') || '').toLowerCase() === what.toLowerCase())) &&
         // "Mail-in" in the state picker: mail-ins have no state, they ship anywhere.
         (!state || (state === 'mail-in' ? hasType(c, 'mail-in') : c.getAttribute('data-state') === state));
+      if (ok && dates) ok = c.getAttribute('data-date') <= dates[1] && c.getAttribute('data-end') >= dates[0];
+      if (ok && here) {
+        var ll = c.getAttribute('data-ll');
+        ok = !!ll && miles(here, ll.split(',').map(Number)) <= within;
+      }
+      if (ok && top) {
+        var p = c.getAttribute('data-price');
+        if (p === '') unpriced++;
+        ok = p !== '' && Number(p) <= top;
+      }
       c.hidden = !ok;
       if (ok) shown++;
     });
     count.textContent = shown + (shown === 1 ? ' signing' : ' signings');
     empty.hidden = shown !== 0;
-    if (shown === 0) showEmpty(searchHits, type || what || state);
+    if (shown === 0) showEmpty(searchHits, type || what || state || dates || here || top);
+    var notes = [];
+    if (close && searchHits) notes.push('No exact match for "' + form.elements.q.value.trim() + '". Showing close spellings.');
+    if (zipState === 'short') notes.push('Enter a 5-digit ZIP code to filter by distance.');
+    if (zipState === 'unknown') notes.push("We don't recognize that ZIP code, so distance isn't applied.");
+    if (zipState === 'failed') notes.push("Distance couldn't be loaded. Try again in a minute.");
+    if (zipState === 'ok') notes.push('Distances are measured between ZIP code and city centers. Mail-in signings are left out.');
+    if (unpriced) notes.push(unpriced + (unpriced === 1 ? ' more signing fits' : ' more signings fit') + ' but the organizer lists no price.');
+    note.textContent = notes.join(' ');
+    note.hidden = !notes.length;
     // The "Submit A Signing" card in the results steps aside when the no-results message (which has its own button) shows.
     var promo = document.querySelector('#results .promo');
     if (promo) promo.hidden = shown === 0;
@@ -128,6 +207,12 @@
       // Some embedded viewers refuse address changes; filtering still works.
     }
   }
+
+  // Phones: the pickers sit behind a "More filters" button.
+  var moreBtn = form.querySelector('[data-filters-more]');
+  function openMore(on) { form.classList.toggle('is-open', on); moreBtn.setAttribute('aria-expanded', String(on)); moreBtn.textContent = on ? 'Fewer filters' : 'More filters'; }
+  moreBtn.addEventListener('click', function () { openMore(!form.classList.contains('is-open')); });
+  if (keys.some(function (k) { return k !== 'q' && form.elements[k].value; })) openMore(true);
 
   form.addEventListener('input', apply);
   form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });

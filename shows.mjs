@@ -66,7 +66,9 @@ function makeShow(run, names, slugify) {
     ? 'Comic Con'
     : /sport|card|collector|hobby|memorabilia/i.test(named || '') || sports * 2 >= run.length ? 'Card Show' : 'Comic Con';
   const name = named || `${city} ${kind}`;
-  const start = run[0].eventDate, end = run[run.length - 1].eventDate;
+  // The full run of the show, from the date text (a guest's own event_date is often just the first day).
+  const start = run.map((s) => s.showStart || s.eventDate).sort()[0];
+  const end = run.map((s) => s.showEnd || s.eventDate).sort().at(-1);
   const guests = [...names];
   return {
     name, kind, city, state, venue, start, end,

@@ -830,3 +830,67 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 @media (max-width: 600px) {
   .gate { left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 18px 18px 0 0; border-width: 2px 0 0; padding: 18px 16px 6px; max-height: 70vh; overflow-y: auto; box-shadow: 0 -10px 30px rgba(22,24,29,.18); }
 }
+
+/* Phone header: one row (logo, Sign Up, Menu); the links open under it */
+.phone-actions { display: none; }
+@media (max-width: 760px) {
+  .site-header { flex-wrap: wrap; align-items: center; gap: 0 12px; padding-block: 8px; }
+  .site-header .brand-tagline, .site-header nav, .site-header .header-actions { display: none; }
+  .site-header .logo-lockup { height: 52px; width: auto; }
+  .phone-actions { display: flex; gap: 8px; }
+  .phone-actions .btn { padding: 8px 14px; }
+  .site-header.is-open nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; width: 100%; padding: 8px 0; }
+  .site-header.is-open .header-actions { display: flex; padding-bottom: 8px; }
+}
+
+/* Home page: headline, then search. On phones the first signings come right after the search. */
+.home .hero { gap: 28px; }
+.home .hero h1 { font-size: clamp(46px, 7vw, 100px); }
+@media (max-width: 900px) {
+  .home { display: flex; flex-direction: column; }
+  .home .hero, .home .hero-top { display: contents; }
+  .home > *, .home .hero > *, .home .hero-top > * { order: 5; }
+  .home .hero-copy { order: 1; flex: none; gap: 10px; padding: 22px var(--gutter) 14px; }
+  .home .search { order: 2; margin: 0 var(--gutter) 24px; }
+  .home .state-page-link { order: 2; padding: 0 var(--gutter); }
+  .home .home-feed { order: 3; padding-top: 24px; gap: 18px; }
+  .home .pass { order: 4; margin: 28px var(--gutter); }
+  .home .hero-browse { order: 5; padding: 12px var(--gutter) 40px; }
+}
+@media (max-width: 760px) {
+  .home .search { flex-direction: row; }
+  .home .search .field:not(.grow) { display: none; }
+  .home .search .field.grow { border: none; padding: 6px 12px; }
+  .home .search .btn { margin: 0; padding: 10px 16px; font-size: 0; gap: 0; }
+  .home .search .btn svg { width: 24px; height: 24px; }
+}
+
+/* /events/ filters: two rows on desktop, behind "More filters" on phones */
+#filters { flex-wrap: wrap; row-gap: 4px; }
+#filters .field { flex: 1 1 150px; min-width: 150px; }
+#filters .field.grow { flex: 1 1 100%; border-right: none; border-bottom: 1.5px solid var(--line); }
+.filters-more { display: none; }
+.filter-note { font-weight: 600; }
+@media (max-width: 760px) {
+  #filters { flex-direction: row; }
+  #filters .field { flex: 1 1 40%; min-width: 0; padding: 8px 12px; }
+  #filters .field.grow { flex: 1 1 100%; border-bottom: none; }
+  #filters .filters-more { display: inline-flex; flex: 1 1 100%; margin: 0; }
+  #filters:not(.is-open) .field:not(.grow), #filters:not(.is-open) .btn[type='reset'] { display: none; }
+}
+
+/* Name suggestions under the favorites boxes */
+.suggest { position: relative; flex: 1; min-width: 0; }
+.suggest input { width: 100%; }
+.suggest-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); max-height: 288px; overflow-y: auto; }
+.suggest-list[hidden] { display: none; }
+.suggest-list li { padding: 11px 12px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+.suggest-list li:hover, .suggest-list li[aria-selected='true'] { background: var(--paper-alt); }
+
+.checked { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 16px; border-top: 1.5px solid var(--line); }
+.checked p { margin: 0; }
+@media (max-width: 760px) {
+  .home-feed .section-head { flex-wrap: nowrap; align-items: center; }
+  .home-feed .section-head p[data-home-pane='all'] { display: none; }
+  .home-feed .section-head h2 { white-space: nowrap; }
+}
