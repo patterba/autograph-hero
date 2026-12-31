@@ -127,7 +127,7 @@ jobs:
           # certificate is still refused). When Bluehost renews it, the upload fails with
           # "certificate common name doesn't match" and shows the new fingerprint in
           # brackets: put it in a repository variable named FTP_CERT_FINGERPRINT.
-          FTP_CERT_FINGERPRINT: ${{ vars.FTP_CERT_FINGERPRINT || '1D:A4:47:AF:66:EC:58:06:8E:2B:AB:4C:38:BF:23:24:2B:26:D1:2D' }}
+          FTP_CERT_FINGERPRINT: ${{ vars.FTP_CERT_FINGERPRINT || '5B:8C:3D:BC:AD:3D:47:C1:B5:B8:F6:24:86:41:E5:9C:C4:17:10:B1' }}
         # Only changed files are sent. Every build rewrites every page, so lftp's
         # size+time check saw all ~4,500 files as new, the upload took over an hour,
         # and one dropped transfer failed the whole job. Now each upload ends by
@@ -190,7 +190,7 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_CERT_FINGERPRINT: ${{ vars.FTP_CERT_FINGERPRINT || '1D:A4:47:AF:66:EC:58:06:8E:2B:AB:4C:38:BF:23:24:2B:26:D1:2D' }}
+          FTP_CERT_FINGERPRINT: ${{ vars.FTP_CERT_FINGERPRINT || '5B:8C:3D:BC:AD:3D:47:C1:B5:B8:F6:24:86:41:E5:9C:C4:17:10:B1' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p /tmp/check && cd /tmp/check
