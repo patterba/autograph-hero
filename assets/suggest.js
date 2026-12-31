@@ -30,19 +30,19 @@
     var max = allowed(typed);
     return max > 0 && typed[0] === word[0] && distance(typed, word, max) <= max;
   }
-  window.ahMatch = { fold: fold, near: near };
+  window.ahMatch = { fold: fold, near: near, find: find, load: load };
 
   var self = document.currentScript;
   var url = self && self.getAttribute('data-names');
-  var names = null, loading = null;
+  var names = null, lists = null, loading = null;
   function load() {
     if (!loading) {
       loading = fetch(url).then(function (r) { return r.ok ? r.json() : { names: [], popular: [] }; })
-        .then(function (l) { var top = {};
+        .then(function (l) { var top = {}; lists = { names: l.names, teams: l.teams || [], current: l.current || [] };
           l.popular.forEach(function (n) { top[fold(n)] = 1; });
           names = l.names.map(function (n) { var f = fold(n); return { name: n, f: f, words: f.split(' '), known: top[f] ? 0 : 1 }; });
          })
-        .catch(function () { loading = null; });
+        .then(function () { return lists; }).catch(function () { loading = null; return null; });
     }
     return loading;
   }

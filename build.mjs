@@ -875,7 +875,30 @@ self.addEventListener('notificationclick', (e) => {
 
 // noindex: true keeps a page out of search results; 'follow' does the same but lets search engines follow its links.
 // image: an absolute photo URL for share previews (defaults to assets/social.png). ld: structured data objects.
-function page({ title, description, pathname, body, script = false, forms = false, captcha = false, account = false, admin = false, remind = false, myfeed = false, noindex = false, image = null, imageAlt = null, ld = [], ogType = 'website' }) {
+// "Want alerts for <signer>?" card above the search results (assets/ask.js fills it in and shows it).
+const askBox = () => `<section class="ask" data-ask data-signup="${esc(link('/signup/'))}" aria-labelledby="ask-h" hidden>
+    <div>
+      <div class="eyebrow accent">Free alerts</div>
+      <h2 id="ask-h"><span data-ask-before>Want alerts for </span><span class="accent" data-ask-name></span><span data-ask-after></span></h2>
+      <p class="muted">We'll email you when a new signing is added.</p>
+      <div class="ask-yn"><button class="btn btn-accent" type="button" data-ask-yes>Yes, email me</button><button class="btn btn-ghost" type="button" data-ask-no>No thanks</button></div>
+    </div>
+    <form class="ask-form" novalidate>
+      <label for="ask-add">Who else do you collect? Track up to 5 people and 2 teams.</label>
+      <div class="ask-row"><input id="ask-add" type="text" data-suggest="add" maxlength="80" autocomplete="off" placeholder="Player, team or person" aria-describedby="ask-count"><button class="btn btn-ghost" type="button" data-ask-add>Add</button></div>
+      <ul class="ask-chips" data-ask-chips aria-label="Your alerts"></ul>
+      <p class="small muted" id="ask-count" data-ask-count></p>
+      <div class="ask-row ask-send"><input id="ask-email" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="Your email" aria-label="Your email"><button class="btn btn-accent" type="submit">Get Alerts</button></div>
+      <p class="small ask-note" data-ask-note role="status"></p>
+      <button class="ask-no" type="button" data-ask-no>No thanks</button>
+    </form>
+  </section>`;
+
+function page({ title, description, pathname, body, script = false, forms = false, captcha = false, account = false, admin = false, remind = false, myfeed = false, noindex = false, image = null, imageAlt = null, ld = [], ogType = 'website', alertFor = null }) {
+  // Phones' bottom bar: alerts sign-up for visitors, "Submit A Signing" for members (assets/app.js swaps
+  // in the <template>) and on pages where asking makes no sense.
+  const submitBar = `<span>Know a signing we're missing?</span><a class="btn btn-accent btn-sm" href="${esc(link('/add/'))}">${ICON.plus}Submit A Signing</a>`;
+  const alerts = !['/account/', '/unsubscribe/', '/reminder/', '/offline/', '/app/'].includes(pathname);
   const full = title ? `${title} | ${SITE_NAME}` : `Free Autograph Signing Tracker | ${SITE_NAME}`;
   const hidden = NOINDEX || admin || noindex;
   const robots = NOINDEX || admin ? 'noindex, nofollow' : noindex === 'follow' ? 'noindex, follow' : noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
@@ -943,9 +966,11 @@ ${admin || pathname.startsWith('/articles/') && pathname !== '/articles/' || pat
 <main id="main">
 ${body}
 </main>
-${pathname === '/add/' || admin ? '' : `<div class="submit-bar" hidden>
-  <span>Know a signing we're missing?</span>
-  <a class="btn btn-accent btn-sm" href="${esc(link('/add/'))}">${ICON.plus}Submit A Signing</a>
+${pathname === '/add/' || pathname === '/signup/' || admin ? '' : `<div class="submit-bar" hidden${alerts ? ' data-alerts' : ''}>
+  ${alerts ? `<span class="bar-copy"><strong>${alertFor ? `Track ${esc(alertFor)}` : 'Never miss a signing'}</strong><span>Free email alerts</span></span>
+  <a class="btn btn-accent btn-sm" href="${esc(link(`/signup/${alertFor ? `?fav=${encodeURIComponent(alertFor)}` : ''}`))}" rel="nofollow">${ICON.bell}Get Alerts</a>
+  <button type="button" class="flyup-close" data-bar-close aria-label="Not now"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <template>${submitBar}</template>` : submitBar}
 </div>
 <script>(function(){var bar=document.querySelector('.submit-bar'),top=document.querySelector('.site-header');if(!bar||!top||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){bar.hidden=e[0].isIntersecting}).observe(top)})();</script>`}
 <footer class="site-footer">
@@ -966,7 +991,7 @@ ${pathname === '/add/' || admin ? '' : `<div class="submit-bar" hidden>
   <p class="mono small">Updated ${esc(longDate(TODAY))}</p>
 ${IMPACT_TEXT && pathname === '/' ? `  <p class="mono small">Impact-Site-Verification: ${esc(IMPACT_TEXT)}</p>\n` : ''}</footer>
 ${admin ? '' : `<script src="${esc(asset('/assets/suggest.js'))}" data-names="${esc(link('/fav-names.json'))}" defer></script>`}
-${script ? `<script src="${esc(asset('/assets/site.js'))}" data-zips="${esc(link('/assets/zips/'))}" defer></script>` : ''}
+${script ? `<script src="${esc(asset('/assets/site.js'))}" data-zips="${esc(link('/assets/zips/'))}" defer></script><script src="${esc(asset('/assets/ask.js'))}" defer></script>` : ''}
 ${forms ? `<script src="${esc(asset('/assets/forms.js'))}" defer></script>` : ''}
 ${captcha ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 ${account ? `<script src="${esc(asset('/assets/account.js'))}" defer></script>` : ''}
@@ -1291,6 +1316,7 @@ function eventsPage(list) {
     </div>
     <button class="btn btn-ghost" type="reset">Clear</button>
   </form>
+  ${askBox()}
   <p class="small filter-note" id="filter-note" role="status" hidden></p>
   <p class="muted" id="count" aria-live="polite">${list.length} signing${list.length === 1 ? '' : 's'}</p>
   ${statePageLink('f-state-page')}
@@ -1782,7 +1808,7 @@ ${moreCard(list.length, null, s.sport)}</div>
 </section>` : ''}`;
 
   return {
-    html: page({ ...signingMeta(s), pathname: `/signing/${s.slug}/`, body, remind: !s.past && remindable(s), ld: [breadcrumbLd(trail), s.past ? null : eventLd(s)] }),
+    html: page({ ...signingMeta(s), pathname: `/signing/${s.slug}/`, body, remind: !s.past && remindable(s), alertFor: s.names.length === 1 ? s.names[0] : null, ld: [breadcrumbLd(trail), s.past ? null : eventLd(s)] }),
     ics: cal ? cal.file : null,
   };
 }
@@ -3013,6 +3039,7 @@ ${sections.filter((x) => x && x.items.length).map((x) => `<section class="band b
   ${x.jump ? stateJump(x.items) : chipList(x.items, x.path)}
 </section>`).join('\n')}`;
   return page({
+    alertFor: favorite || null,
     title,
     description,
     pathname,
@@ -3658,7 +3685,7 @@ async function main() {
   await put('feed-cards.html', favoriteCards(list));
   await put('events/index.html', eventsPage(list));
   // Names for the favorites boxes (assets/suggest.js), fetched when someone starts typing.
-  await put('fav-names.json', JSON.stringify({ popular: [...RARE_SIGNERS.map((r) => r.name), ...POPULAR_NAMES, 'Ken Griffey Sr.', ...LEAGUES.flatMap((lg) => lg.teams)], names: favOptions(list, athletes) }));
+  await put('fav-names.json', JSON.stringify({ popular: [...RARE_SIGNERS.map((r) => r.name), ...POPULAR_NAMES, 'Ken Griffey Sr.', ...LEAGUES.flatMap((lg) => lg.teams)], names: favOptions(list, athletes), current: LEAGUES.flatMap((lg) => lg.teams), teams: [...new Set([...LEAGUES.flatMap((lg) => lg.teams), ...[...athletes.values()].flat().flatMap((a) => a.teams.map((t) => t.team))])].filter(Boolean) }));
   for (const s of list) {
     const { html, ics } = signingPage(s, list);
     await put(`signing/${s.slug}/index.html`, html);

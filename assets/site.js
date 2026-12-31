@@ -120,6 +120,15 @@
     return [day(w === 0 || w >= 5 ? 0 : 5 - w), day(w === 0 ? 0 : 7 - w)];
   }
 
+  // For assets/ask.js: how many signings match the search words, and who signs at them.
+  var hitCards = [];
+  window.ahSearch = {
+    hits: function () { return hitCards.length; },
+    names: function () {
+      return hitCards.map(function (c) { var h = c.querySelector('h3'); return h ? h.textContent.trim() : ''; }).filter(function (n) { return n && !/ & |, /.test(n); });
+    }
+  };
+
   function apply() {
     var q = fold(form.elements.q.value).split(' ').filter(Boolean);
     // Nothing for the exact spelling: accept close spellings ("vasilevsky" finds Vasilevskiy).
@@ -145,12 +154,13 @@
     var byCat = CATEGORIES.indexOf(what) !== -1;
     var state = form.elements.state.value;
     var shown = 0;
+    hitCards = [];
     var searchHits = 0; // cards that match the search words alone, ignoring the pickers
     // data-type is a space-separated list: a signing can be in person and mail-in.
     function hasType(c, t) { return (c.getAttribute('data-type') || '').split(' ').indexOf(t) !== -1; }
     cards.forEach(function (c) {
       var hit = matches(c);
-      if (hit) searchHits++;
+      if (hit) { searchHits++; hitCards.push(c); }
       var ok = hit &&
         (!type || hasType(c, type)) &&
         (!what || (byCat ? c.getAttribute('data-cat') === what : (c.getAttribute('data-sport') || '').toLowerCase() === what.toLowerCase())) &&

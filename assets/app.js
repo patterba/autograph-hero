@@ -1,3 +1,23 @@
+// Phone bottom bar (.submit-bar): built as a sign-up for alerts. Members get "Submit A Signing" back;
+// for everyone else × removes it for 14 days (localStorage 'ah-bar-closed'). Must run before the
+// install prompt below, which only takes over the submit version.
+(function () {
+  var bar = document.querySelector('.submit-bar[data-alerts]');
+  if (!bar) return;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  if (get('ah-session') || get('ah-first-name') || get('ah-favorites') || get('ah-member')) {
+    bar.innerHTML = bar.querySelector('template').innerHTML;
+    bar.removeAttribute('data-alerts');
+    return;
+  }
+  function drop() { bar.remove(); document.documentElement.classList.add('no-bar'); }
+  if (Date.now() - Number(get('ah-bar-closed') || 0) < 14 * 864e5) return drop();
+  bar.querySelector('[data-bar-close]').addEventListener('click', function () {
+    try { localStorage.setItem('ah-bar-closed', String(Date.now())); } catch (e) {}
+    drop();
+  });
+})();
+
 // Installable app: registers the offline worker (/sw.js) and offers "Add to Home Screen".
 // Android/Chrome get a one-tap Install button; iPhone/iPad get the Share → Add to Home Screen steps,
 // both in the bar that slides up from the bottom of the screen on phones.
@@ -88,7 +108,7 @@
     bar.innerHTML = submitHtml;
   }
   function showInstall() {
-    if (!bar || bar.classList.contains('is-install') || !canAsk()) return;
+    if (!bar || bar.hasAttribute('data-alerts') || bar.classList.contains('is-install') || !canAsk()) return;
     bar.classList.add('is-install');
     bar.setAttribute('aria-label', 'Install the Autograph Hero app');
     bar.innerHTML =
@@ -250,6 +270,8 @@
 (function () {
   var gate = document.querySelector('[data-gate]');
   if (!gate) return;
+  // Phones have the alerts bar at the bottom instead.
+  if (window.matchMedia('(max-width: 720px)').matches) return;
   var KEY = 'ah-gate-closed', DAYS = 14;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -289,5 +311,6 @@
     location.href = gate.getAttribute('data-signup') + (qs ? '?' + qs : '');
   });
 
-  setTimeout(function () { gate.hidden = false; }, 4000);
+  // One ask at a time: not while the search page is already asking (assets/ask.js).
+  setTimeout(function () { if (!document.documentElement.classList.contains('ask-on')) gate.hidden = false; }, 4000);
 })();
