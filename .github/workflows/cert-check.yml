@@ -1,0 +1,17 @@
+name: Certificate check
+on:
+  push:
+    branches: [cert-check]
+permissions: {}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      # Reads the public certificate only. No login or password is used.
+      - env:
+          H: ${{ secrets.FTP_SERVER }}
+        run: |
+          openssl s_client -connect "$H:21" -starttls ftp -servername "$H" -showcerts </dev/null >out.txt 2>err.txt || true
+          grep -E "Verify return code|Verification" out.txt | sort -u
+          openssl x509 -in out.txt -noout -subject -issuer -dates -fingerprint -sha1 -ext subjectAltName
+          echo "reverse DNS: $(dig +short -x "$(dig +short "$H" | tail -1)" | sed 's/^/ /')"
