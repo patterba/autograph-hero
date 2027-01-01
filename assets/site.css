@@ -851,6 +851,10 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
   .home .hero, .home .hero-top { display: contents; }
   .home > *, .home .hero > *, .home .hero-top > * { order: 5; }
   .home .hero-copy { order: 1; flex: none; gap: 10px; align-items: center; text-align: center; padding: 22px var(--gutter) 14px; }
+  /* Two lines: "Never miss an" / "autograph signing." The size follows the screen so the second line fits in Anton;
+     no nowrap, because a wider backup font (shown when Anton loads late) must still be able to wrap. */
+  .home .hero h1 { font-size: clamp(32px, calc((100vw - 2 * var(--gutter)) / 8.2), 84px); }
+  .home .hero h1 .accent { display: block; }
   .home .search { order: 2; margin: 0 var(--gutter) 24px; }
   .home .state-page-link { order: 2; padding: 0 var(--gutter); }
   .home .home-feed { order: 3; padding-top: 24px; gap: 18px; }
