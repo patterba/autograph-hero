@@ -16,8 +16,13 @@
   var fold = window.ahMatch.fold, near = window.ahMatch.near;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // The owner's test link, /events/?q=Joe+Montana&prompt=test: always shows, and isn't counted. Read from
+  // the address the page was opened with, because site.js tidies the address bar.
+  var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  var testing = /[?&]prompt=test(&|#|$)/.test(nav ? nav.name : location.href);
   // Same rule as the join card and the phone bar: members never see it.
   function off() {
+    if (testing) return false;
     if (get('ah-session') || get('ah-first-name') || get('ah-favorites') || get('ah-member')) return true;
     return Date.now() - Number(get('ah-ask-closed') || 0) < DAYS * 864e5;
   }
@@ -155,11 +160,11 @@
   });
 
   // ---- Full-screen sign-up on phones.
-  var onSite = document.referrer.indexOf(location.origin + '/') === 0;
+  var onSite = testing || document.referrer.indexOf(location.origin + '/') === 0;
   function useFull() { return onSite && !!full && !!full.showModal && window.matchMedia('(max-width: 720px)').matches; }
   // Google Analytics: alert_prompt_shown / _signup / _closed (not in the owner's own browser).
   function track(what) {
-    if (get('ah-nocount') || typeof window.gtag !== 'function') return;
+    if (testing || get('ah-nocount') || typeof window.gtag !== 'function') return;
     window.gtag('event', 'alert_prompt_' + what, { send_to: full.getAttribute('data-ga') });
   }
   var token = '', widget = null, captchaState = '';
@@ -269,6 +274,13 @@
   search.addEventListener('submit', searched);
   search.elements.q.addEventListener('change', searched);
   search.elements.q.addEventListener('input', function () { if ((!box.hidden || timer) && search.elements.q.value.trim() !== asked) hide(); });
+  // Phones: the results filter while typing, so many people never press Enter or leave the box.
+  // A 1.5 s pause in typing counts as a finished search there.
+  var pause = 0;
+  search.elements.q.addEventListener('input', function () {
+    clearTimeout(pause);
+    if (full && window.matchMedia('(max-width: 720px)').matches) pause = setTimeout(searched, 1500);
+  });
   search.addEventListener('reset', function () { asked = ''; hide(); });
   if (search.elements.q.value.trim()) check();
 })();
