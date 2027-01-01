@@ -850,7 +850,7 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
   .home { display: flex; flex-direction: column; }
   .home .hero, .home .hero-top { display: contents; }
   .home > *, .home .hero > *, .home .hero-top > * { order: 5; }
-  .home .hero-copy { order: 1; flex: none; gap: 10px; padding: 22px var(--gutter) 14px; }
+  .home .hero-copy { order: 1; flex: none; gap: 10px; align-items: center; text-align: center; padding: 22px var(--gutter) 14px; }
   .home .search { order: 2; margin: 0 var(--gutter) 24px; }
   .home .state-page-link { order: 2; padding: 0 var(--gutter); }
   .home .home-feed { order: 3; padding-top: 24px; gap: 18px; }
