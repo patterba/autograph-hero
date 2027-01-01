@@ -205,7 +205,7 @@
       F('[data-askf-who]').textContent = main;
       F('.askf-no').textContent = none ? 'No thanks' : 'No thanks, show the results';
       full.showModal();
-      F('#askf-h').focus();
+      F('#askf-h').focus({ preventScroll: true }); // it is still sliding down from the top (site.css)
       full.scrollTop = 0;
       document.documentElement.classList.add('askf-on');
       captcha();

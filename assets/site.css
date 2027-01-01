@@ -946,7 +946,11 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 
 /* Full-screen alerts sign-up on phones after a search (askFull() in build.mjs, assets/ask.js) */
 .askf { width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; padding: 0 24px 24px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--ink); color: var(--paper); }
-.askf[open] { display: flex; flex-direction: column; }
+.askf[open] { display: flex; flex-direction: column; animation: askf-lower 2s cubic-bezier(0.45, 0.05, 0.35, 1); }
+.askf::backdrop { background: rgba(22, 24, 29, 0.5); animation: askf-dim 1.2s ease-out; }
+@keyframes askf-lower { from { transform: translateY(-100%); } }
+@keyframes askf-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .askf[open], .askf::backdrop { animation: none; } }
 .askf-on { overflow: hidden; }
 .askf-top { position: sticky; top: 0; z-index: 2; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; min-height: 64px; margin: 0 -24px; padding: 8px 12px 8px 24px; background: var(--ink); }
 .askf-brand { font-family: var(--display); font-size: 25px; line-height: 1; text-transform: uppercase; }
