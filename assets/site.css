@@ -846,6 +846,13 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 /* Home page: headline, then search. On phones the first signings come right after the search. */
 .home .hero { gap: 28px; }
 .home .hero h1 { font-size: clamp(46px, 7vw, 100px); }
+/* Desktop: headline and the line under it centered beside the fan pass. Only its number is bold, and the line is sized to its column
+   (cqw) so it stays on one line from about 1350px wide; narrower windows wrap it into two even lines. */
+@media (min-width: 901px) {
+  .home .hero-copy { container-type: inline-size; align-items: center; text-align: center; }
+  .home .hero .lede { max-width: none; color: var(--ink); font-size: clamp(19px, calc(100cqw / 37.5), 38px); line-height: 1.35; text-wrap: balance; }
+  .home .hero .lede-num { font-weight: 700; }
+}
 @media (max-width: 900px) {
   .home { display: flex; flex-direction: column; }
   .home .hero, .home .hero-top { display: contents; }

@@ -1081,7 +1081,7 @@ function homePage(list) {
   <div class="hero-top">
     <div class="hero-copy">
       <h1>Never miss an <span class="accent">autograph signing.</span></h1>
-      <p class="lede">Search ${list.length.toLocaleString('en-US')} upcoming signings with athletes and celebrities, in person or by mail.</p>
+      <p class="lede">Search <span class="lede-num">${list.length.toLocaleString('en-US')}</span> upcoming signings with athletes and celebrities, in person or by mail.</p>
     </div>
     ${feature}
   </div>
