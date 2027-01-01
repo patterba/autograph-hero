@@ -89,7 +89,7 @@ const GA_SCRIPT = GA_ID ? `<script>ahLate('https://www.googletagmanager.com/gtm.
 </script>` : '';
 // Countries blocked in the .htaccess (2-letter codes); edit the default list here. Env BLOCKED_COUNTRIES overrides ('' = none).
 const BLOCKED_COUNTRIES = (process.env.BLOCKED_COUNTRIES ?? 'CN').split(/[\s,]+/).map((c) => c.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c));
-const POLICY_DATE = '2026-12-23';
+const POLICY_DATE = '2027-01-01';
 // Our own cookie-free unique visitor count (supabase/functions/site-visit). VISIT_COUNT=off turns it off.
 const COUNT_VISITS = process.env.VISIT_COUNT !== 'off';
 // Browsers where the admin page has been logged into (localStorage 'ah-nocount') send nothing.
@@ -894,6 +894,38 @@ const askBox = () => `<section class="ask" data-ask data-signup="${esc(link('/si
     </form>
   </section>`;
 
+// Phones: full-screen version of the card above, a few seconds after a search made on this site
+// (assets/ask.js). Signs up right here, without a password. ASK_FULL=off builds without it.
+const ASK_FULL_ON = process.env.ASK_FULL !== 'off';
+const askFull = () => (!ASK_FULL_ON ? '' : `<dialog class="askf" data-askf data-endpoint="${esc(FORMS_URL)}" data-sitekey="${esc(TURNSTILE_SITE_KEY)}" data-ga="${esc(GA_ID)}" aria-labelledby="askf-h">
+  <div class="askf-top"><span class="askf-brand">Autograph Hero</span><button type="button" class="askf-x" data-askf-no aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <form class="askf-form" novalidate>
+    <h2 id="askf-h" tabindex="-1"><span data-askf-before>Want alerts for</span> <span class="askf-name" data-askf-name></span><span data-askf-after></span></h2>
+    <p>Sign up and track <span data-askf-who></span> and others now. It's free, and you can unsubscribe anytime.</p>
+    <div class="askf-field"><label for="askf-email">Email address</label><input id="askf-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com" required></div>
+    <div class="askf-two">
+      <div class="askf-field"><label for="askf-first">First name</label><input id="askf-first" name="first_name" type="text" maxlength="60" autocomplete="given-name" required></div>
+      <div class="askf-field"><label for="askf-last">Last name</label><input id="askf-last" name="last_name" type="text" maxlength="60" autocomplete="family-name" required></div>
+    </div>
+    <div class="askf-field" role="group" aria-labelledby="askf-more">
+      <div class="askf-more"><span id="askf-more">Track 2 more</span><span>Optional</span></div>
+      <input name="fav2" type="text" data-suggest="fill" maxlength="80" autocomplete="off" placeholder="Player, team or person" aria-label="Second name to track, optional">
+      <input name="fav3" type="text" data-suggest="fill" maxlength="80" autocomplete="off" placeholder="Player, team or person" aria-label="Third name to track, optional">
+    </div>
+    <div class="hp" aria-hidden="true"><label for="askf-web">Website</label><input id="askf-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div data-askf-captcha></div>
+    <p class="askf-note" data-askf-note role="alert"></p>
+    <button class="btn btn-accent btn-block" type="submit">Start my free alerts</button>
+    <button class="askf-no" type="button" data-askf-no>No thanks, show the results</button>
+    <p class="askf-fine">By signing up you agree to get alert emails. See our <a href="${esc(link('/privacy/'))}">privacy policy</a>.</p>
+  </form>
+  <div class="askf-done" data-askf-done hidden>
+    <h2 tabindex="-1">You're <span class="askf-name">signed up!</span></h2>
+    <p data-askf-message></p>
+    <button class="btn btn-accent btn-block" type="button" data-askf-close>See the results</button>
+  </div>
+</dialog>`);
+
 function page({ title, description, pathname, body, script = false, forms = false, captcha = false, account = false, admin = false, remind = false, myfeed = false, noindex = false, image = null, imageAlt = null, ld = [], ogType = 'website', alertFor = null }) {
   // Phones' bottom bar: alerts sign-up for visitors, "Submit A Signing" for members (assets/app.js swaps
   // in the <template>) and on pages where asking makes no sense.
@@ -1317,6 +1349,7 @@ function eventsPage(list) {
     <button class="btn btn-ghost" type="reset">Clear</button>
   </form>
   ${askBox()}
+  ${askFull()}
   <p class="small filter-note" id="filter-note" role="status" hidden></p>
   <p class="muted" id="count" aria-live="polite">${list.length} signing${list.length === 1 ? '' : 's'}</p>
   ${statePageLink('f-state-page')}
@@ -2327,7 +2360,7 @@ function privacyPage() {
     intro: 'Autograph Hero lists upcoming autograph signings and meet &amp; greets. We collect as little as we can, we never sell your information, and you can delete your account yourself at any time.',
     sections: [
       ['What we collect and why', `<ul>
-      <li><strong>When you sign up:</strong> your name, email address, a password, the teams, players and people you pick, and when you agreed to receive alerts. We use these to email you when your favorites have a signing and to let you log in and manage your account. Your password is stored only in scrambled (hashed) form by our login provider; nobody at Autograph Hero can see it.</li>
+      <li><strong>When you sign up:</strong> your name, email address, a password (the short sign-up on our search page doesn't ask for one), the teams, players and people you pick, and when you agreed to receive alerts. We use these to email you when your favorites have a signing and to let you log in and manage your account. Your password is stored only in scrambled (hashed) form by our login provider; nobody at Autograph Hero can see it.</li>
       <li><strong>When you log in:</strong> your login is remembered in your browser's storage on that device for up to 3 days, or until you log out, along with a copy of your favorites so the home page can show your signings. If you forget your password, we email you a link to set a new one.</li>
       <li><strong>Reminders:</strong> if you ask for a reminder on a signing page, we keep your email and which signing it's for, send one reminder email (plus a confirmation with a cancel link), and delete the record 30 days after it's sent. Deleting your account removes your reminders too.</li>
       <li><strong>The app and offline pages:</strong> your browser keeps copies of the pages you open so they work without a signal, and remembers if you closed the "Get the app" banner. These stay on your device and are never sent to us. Clearing the site's data in your browser removes them.</li>
@@ -2335,7 +2368,7 @@ function privacyPage() {
       <li><strong>When you contact us:</strong> your name (optional), email address, topic and message. We email it to ourselves so we can reply, and keep a copy to keep track of conversations. We don't add you to any mailing list.</li>
       <li><strong>To stop spam:</strong> a scrambled, one-way code made from your internet (IP) address, used to limit how many forms one visitor can send in an hour. The Submit a Signing form also uses a Cloudflare Turnstile check to tell people from bots.</li>
       <li><strong>Weekly alerts:</strong> once a week, if new signings were added for your favorites, we email you a short list with photos and links. Weeks with nothing new, you get nothing.</li>
-      <li><strong>Site statistics:</strong> we use Cloudflare Web Analytics to count visits and popular pages. It does not use cookies and does not follow you to other websites. We also use Google Analytics, which uses cookies to measure how visitors find and use the site (pages viewed, rough location, device and browser). You can opt out with <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a>.</li>
+      <li><strong>Site statistics:</strong> we use Cloudflare Web Analytics to count visits and popular pages. It does not use cookies and does not follow you to other websites. We also use Google Analytics, which uses cookies to measure how visitors find and use the site (pages viewed, rough location, device and browser, and whether our alerts sign-up was shown, used or closed). You can opt out with <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a>.</li>
       <li><strong>Unique visitor count:</strong> to count how many different people visit each day, each page sends us your IP address and browser name, which we immediately scramble together with a random code that changes every day. We keep only the scrambled result, which can't be turned back into your IP address or linked from one day to the next. No cookies are used.</li>
       <li><strong>New or returning, country and state:</strong> your browser keeps the date of your first visit in its own storage (not a cookie) and only tells us yes or no: have you been here on an earlier day. Before scrambling your IP address we also look up which country (and, in the US, which state) it belongs to in tables kept on our own server (IP location data by <a href="https://db-ip.com">DB-IP</a>, CC BY 4.0), and keep only the country and state. Your IP address isn't sent anywhere else. Clearing your browser's site data resets the yes/no.</li>
       <li><strong>Ads:</strong> some pages show ads from Google AdSense, marked "Sponsored". Google and its partners use cookies and similar technology to show ads and measure them, which can include ads based on your visits to this and other websites. You can turn off personalized ads at <a href="https://adssettings.google.com">Google's Ads Settings</a> (or for many ad companies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>), and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. We don't share your name, email or favorites with advertisers.</li>

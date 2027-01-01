@@ -8,6 +8,8 @@
 //                     saved to public.subscribers (one row per email, updated on repeat).
 //                     A new email also gets an email + password login (Supabase Auth),
 //                     active right away (the page then logs them in). Welcome email via Resend.
+//                     quick = true (the phone search prompt, assets/ask.js): no password and no
+//                     login; "Forgot password" makes one later. Never renames an existing member.
 //   form = "reset":   "forgot password": emails a link to set a new password, only to
 //                     emails that signed up; the reply never says which.
 //   form = "login":   (older) emails a one-time login link through Supabase Auth.
@@ -481,7 +483,7 @@ async function contact(b: Record<string, unknown>, hash: string, req: Request) {
   return reply(200, { ok: true, message: "Thanks for reaching out! We got your message and will reply by email." });
 }
 
-async function sendWelcome(name: string, email: string, favorites: string[], path: string, updated: boolean) {
+async function sendWelcome(name: string, email: string, favorites: string[], path: string, updated: boolean, noLogin = false) {
   const site = `${SITE}${path}`;
   let matches: Match[] = [];
   try { matches = await matchingSignings(favorites, path); } catch (err) { console.error("matching signings failed", String(err)); }
@@ -497,7 +499,9 @@ async function sendWelcome(name: string, email: string, favorites: string[], pat
     ...(matches.length
       ? ["Coming up for your favorites:", ...matches.map((m) => `- ${m.name}, ${m.when}${m.where ? `, ${m.where}` : ""}: ${m.href}`), ""]
       : []),
-    `Log in any time with your email and password: ${site}/account/`,
+    noLogin
+      ? `Want to log in to manage your alerts? Choose "Forgot password" to set a password: ${site}/account/`
+      : `Log in any time with your email and password: ${site}/account/`,
     "",
     `See what's coming up now: ${site}/events/`,
     `Change your favorites or stop alerts any time: ${site}/account/`,
@@ -510,7 +514,9 @@ async function sendWelcome(name: string, email: string, favorites: string[], pat
 <ul>${favorites.map((f) => `<li>${html(f)}</li>`).join("")}</ul>
 ${matches.length ? `<p style="font-size:18px;font-weight:700;margin:20px 0 4px">Coming up for your favorites</p>${matchCards(matches)}` : ""}
 ${button(`${site}/events/`, matches.length ? "See all upcoming signings" : "See upcoming signings")}
-<p style="font-size:14px;color:#5B5A55">Log in any time at <a href="${site}/account/" style="color:#C2410C">autographhero.com/account</a> with your email and password. Forgot it? Use "Forgot password" on that page.</p>
+<p style="font-size:14px;color:#5B5A55">${noLogin
+    ? `Want to log in to manage your alerts? Go to <a href="${site}/account/" style="color:#C2410C">autographhero.com/account</a> and use "Forgot password" to set a password.`
+    : `Log in any time at <a href="${site}/account/" style="color:#C2410C">autographhero.com/account</a> with your email and password. Forgot it? Use "Forgot password" on that page.`}</p>
 <p style="font-size:14px;color:#5B5A55">Want to change your favorites or stop these emails? <a href="${site}/account/" style="color:#C2410C">Manage your alerts</a> any time.</p>`);
   await sendMail(email, updated ? "Your Autograph Hero alerts are updated" : "You're signed up for Autograph Hero alerts", body, textBody, updated ? "update" : "welcome");
 }
@@ -533,7 +539,8 @@ async function signup(b: Record<string, unknown>, hash: string, req: Request) {
   const email = text(b.email, 254)?.toLowerCase() || null;
   if (!isEmail(email)) return fail("Please enter a valid email address.");
   const password = typeof b.password === "string" ? b.password : "";
-  if (password.length < 8 || password.length > 72) return fail("Please choose a password of at least 8 characters.");
+  const quick = b.quick === true;
+  if (!quick && (password.length < 8 || password.length > 72)) return fail("Please choose a password of at least 8 characters.");
   if (b.consent !== true) return fail("Please tick the box to agree to receive alert emails.");
   const seen = new Set<string>();
   const favorites = (Array.isArray(b.favorites) ? b.favorites : [])
@@ -549,7 +556,7 @@ async function signup(b: Record<string, unknown>, hash: string, req: Request) {
     for (const f of favorites) if (!merged.some((m: string) => m.toLowerCase() === f.toLowerCase())) merged.push(f);
     r = await db(`subscribers?id=eq.${existing.id}`, {
       method: "PATCH",
-      body: JSON.stringify({ name, favorites: merged.slice(0, 25), status: "active", consent_at: now, updated_at: now }),
+      body: JSON.stringify({ ...(quick ? {} : { name }), favorites: merged.slice(0, 25), status: "active", consent_at: now, updated_at: now }),
       headers: { Prefer: "return=minimal" },
     });
   } else {
@@ -569,7 +576,7 @@ async function signup(b: Record<string, unknown>, hash: string, req: Request) {
   const path = sitePath(b);
   const loginExists = await hasLogin(email!);
   let loginCreated = false;
-  if (!loginExists) {
+  if (!loginExists && !quick) {
     const c = await authAdmin("users", { email, password, email_confirm: true });
     loginCreated = c.ok;
     if (!c.ok) console.error("creating login failed", c.status, await c.text());
@@ -578,12 +585,12 @@ async function signup(b: Record<string, unknown>, hash: string, req: Request) {
     ? [...existing.favorites, ...favorites.filter((f) => !existing.favorites.some((m: string) => m.toLowerCase() === f.toLowerCase()))].slice(0, 25)
     : favorites;
   // Sent before replying (about a second) so it can't be cut off when the function shuts down.
-  await sendWelcome(name, email!, all, path, !!existing);
+  await sendWelcome(name, email!, all, path, !!existing, quick && !loginExists);
   return reply(200, {
     ok: true,
     // The page logs the person in with the password they just chose when this is true.
     login: loginCreated || loginExists,
-    message: loginExists
+    message: loginExists || (quick && existing)
       ? "You already have an account, so we've added these favorites to it."
       : "You're signed up! We'll email you when your favorites have a signing.",
   });

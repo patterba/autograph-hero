@@ -2,13 +2,17 @@
 // someone searches for a signer or team by name, to visitors who aren't members. They can add more
 // names (LIMIT, counting the one searched), then "Get Alerts" opens /signup/ with the names in ?fav=
 // and the email in sessionStorage ('ah-signup-email', as the fan pass does). "No thanks" hides it for
-// 14 days (localStorage 'ah-ask-closed'). Never a pop-up: it sits in the page and the results stay visible.
+// 14 days (localStorage 'ah-ask-closed'). It sits in the page and the results stay visible.
+// Phones, after a search made on this site: the full-screen sign-up (askFull() in build.mjs) opens instead,
+// a few seconds later. Someone landing here from Google or another site only ever gets the card.
 (function () {
   var box = document.querySelector('[data-ask]');
   var search = document.getElementById('filters');
   if (!box || !search || !window.ahSearch || !window.ahMatch) return;
   var LIMIT = { people: 5, teams: 2 };
   var DAYS = 14;
+  var WAIT = 3500; // ms between the results and the full-screen sign-up
+  var full = document.querySelector('[data-askf]'), timer = 0;
   var fold = window.ahMatch.fold, near = window.ahMatch.near;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -74,9 +78,10 @@
     return f.indexOf(' ') > 0 && some.length && some.every(function (n) { return (fold(n) + ' ').indexOf(f + ' ') === 0; }) ? tidy(q) : '';
   }
 
-  function hide() { box.hidden = true; document.documentElement.classList.remove('ask-on'); }
+  function hide() { clearTimeout(timer); timer = 0; box.hidden = true; document.documentElement.classList.remove('ask-on'); }
   function show(name) {
     main = name;
+    if (useFull()) { box.hidden = true; if (!timer && !full.open) timer = setTimeout(openFull, WAIT); return; }
     extra = extra.filter(function (n) { return fold(n) !== fold(name); });
     var none = window.ahSearch.hits() === 0;
     $('[data-ask-before]').textContent = none ? 'No signings yet. Want to know when ' : 'Want alerts for ';
@@ -90,7 +95,7 @@
   function check() {
     var q = search.elements.q.value.trim();
     if (off() || fold(q).length < 3) { asked = ''; return hide(); }
-    if (q === asked && !box.hidden) return;
+    if (q === asked && (!box.hidden || timer || (full && full.open))) return;
     asked = q;
     var name = whoFromCards(q);
     if (name) show(name); else hide();
@@ -149,10 +154,121 @@
     location.href = box.getAttribute('data-signup') + '?' + [main].concat(extra).map(function (n) { return 'fav=' + encodeURIComponent(n); }).join('&');
   });
 
+  // ---- Full-screen sign-up on phones.
+  var onSite = document.referrer.indexOf(location.origin + '/') === 0;
+  function useFull() { return onSite && !!full && !!full.showModal && window.matchMedia('(max-width: 720px)').matches; }
+  // Google Analytics: alert_prompt_shown / _signup / _closed (not in the owner's own browser).
+  function track(what) {
+    if (get('ah-nocount') || typeof window.gtag !== 'function') return;
+    window.gtag('event', 'alert_prompt_' + what, { send_to: full.getAttribute('data-ga') });
+  }
+  var token = '', widget = null, captchaState = '';
+  function captcha() {
+    var key = full.getAttribute('data-sitekey');
+    if (!key || captchaState) return;
+    captchaState = 'loading';
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ahAskCaptcha';
+    s.async = true;
+    s.onerror = function () { captchaState = ''; s.remove(); };
+    window.ahAskCaptcha = function () {
+      captchaState = 'ready';
+      widget = window.turnstile.render(full.querySelector('[data-askf-captcha]'), {
+        sitekey: key, theme: 'dark', size: 'flexible', appearance: 'interaction-only',
+        callback: function (t) { token = t; },
+        'expired-callback': function () { token = ''; },
+        'error-callback': function () { token = ''; }
+      });
+    };
+    document.head.appendChild(s);
+  }
+  // The check usually finishes by itself before the form is filled in; otherwise wait a little for it.
+  function whenChecked() {
+    return new Promise(function (done) {
+      var tries = 0;
+      (function look() {
+        if (token || !full.getAttribute('data-sitekey') || ++tries > 40) return done();
+        setTimeout(look, 250);
+      })();
+    });
+  }
+  if (full) {
+    var F = function (s) { return full.querySelector(s); };
+    var form = F('form'), fnote = F('[data-askf-note]'), send = F('button[type="submit"]'), signedUp = false;
+    var openFull = function () {
+      timer = 0;
+      if (off() || full.open) return;
+      var none = window.ahSearch.hits() === 0;
+      F('[data-askf-before]').textContent = none ? 'Know when' : 'Want alerts for';
+      F('[data-askf-name]').textContent = none ? main : main + '?';
+      F('[data-askf-after]').textContent = none ? (isTeam(main) ? ' players sign' : ' signs') : '';
+      F('[data-askf-who]').textContent = main;
+      F('.askf-no').textContent = none ? 'No thanks' : 'No thanks, show the results';
+      full.showModal();
+      F('#askf-h').focus();
+      full.scrollTop = 0;
+      document.documentElement.classList.add('askf-on');
+      captcha();
+      track('shown');
+    };
+    full.addEventListener('close', function () {
+      document.documentElement.classList.remove('askf-on');
+      if (signedUp) return;
+      set('ah-ask-closed', String(Date.now()));
+      track('closed');
+    });
+    Array.prototype.forEach.call(full.querySelectorAll('[data-askf-no], [data-askf-close]'), function (b) {
+      b.addEventListener('click', function () { full.close(); });
+    });
+    form.addEventListener('input', function (e) { e.target.removeAttribute('aria-invalid'); fnote.textContent = ''; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (send.disabled) return;
+      var el = form.elements;
+      function bad(x, t) { x.setAttribute('aria-invalid', 'true'); fnote.textContent = t; x.focus(); }
+      var mail = el.email.value.trim(), first = el.first_name.value.trim(), last = el.last_name.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return bad(el.email, 'Please enter a valid email address.');
+      if (!first) return bad(el.first_name, 'Please enter your first name.');
+      if (!last) return bad(el.last_name, 'Please enter your last name.');
+      var favs = [];
+      [main, proper(el.fav2.value), proper(el.fav3.value)].forEach(function (n) {
+        if (n && !favs.some(function (x) { return fold(x) === fold(n); })) favs.push(n);
+      });
+      send.disabled = true;
+      send.textContent = 'Signing you up…';
+      whenChecked().then(function () {
+        return fetch(full.getAttribute('data-endpoint'), {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            form: 'signup', quick: true, elapsed_ms: Math.round(performance.now()), website: el.website.value,
+            first_name: first, last_name: last, email: mail, consent: true, favorites: favs, captcha_token: token || null
+          })
+        });
+      }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); }).then(function (r) {
+        if (!r.ok) { fnote.textContent = r.message || 'Something went wrong. Please try again in a minute.'; return; }
+        signedUp = true;
+        set('ah-member', '1');
+        track('signup');
+        F('[data-askf-message]').textContent = String(r.message || '').replace("You're signed up! ", '') + ' Check your inbox for a confirmation.';
+        form.hidden = true;
+        F('[data-askf-done]').hidden = false;
+        F('[data-askf-done] h2').focus();
+      }).catch(function () {
+        fnote.textContent = "We couldn't reach the server. Check your connection and try again.";
+      }).then(function () {
+        send.disabled = false;
+        send.textContent = 'Start my free alerts';
+        token = '';
+        if (widget !== null && !signedUp) { try { window.turnstile.reset(widget); } catch (err) { /* not ready */ } }
+      });
+    });
+  }
+
   // Ask once a search is finished (Enter, or leaving the box), not on every letter.
-  search.addEventListener('submit', check);
-  search.elements.q.addEventListener('change', check);
-  search.elements.q.addEventListener('input', function () { if (!box.hidden && search.elements.q.value.trim() !== asked) hide(); });
+  function searched() { onSite = true; check(); }
+  search.addEventListener('submit', searched);
+  search.elements.q.addEventListener('change', searched);
+  search.elements.q.addEventListener('input', function () { if ((!box.hidden || timer) && search.elements.q.value.trim() !== asked) hide(); });
   search.addEventListener('reset', function () { asked = ''; hide(); });
   if (search.elements.q.value.trim()) check();
 })();
