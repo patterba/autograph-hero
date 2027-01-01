@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { RARE_SIGNERS } from './rare-signers.mjs';
 import { dateRange, guestEnd } from './dates.mjs';
 import { POPULAR_NAMES } from './popular-names.mjs';
+import { POPULAR_TEAMS } from './popular-teams.mjs';
 import { findShows, MIN_GUESTS } from './shows.mjs';
 import { COLLEGES, CONFERENCES, collegesFor } from './colleges.mjs';
 import { PROMOTIONS, promotionsFor } from './promotions.mjs';
@@ -1023,7 +1024,7 @@ ${pathname === '/add/' || pathname === '/signup/' || admin ? '' : `<div class="s
   <p class="mono small">Updated ${esc(longDate(TODAY))}</p>
 ${IMPACT_TEXT && pathname === '/' ? `  <p class="mono small">Impact-Site-Verification: ${esc(IMPACT_TEXT)}</p>\n` : ''}</footer>
 ${admin ? '' : `<script src="${esc(asset('/assets/suggest.js'))}" data-names="${esc(link('/fav-names.json'))}" defer></script>`}
-${script ? `<script src="${esc(asset('/assets/site.js'))}" data-zips="${esc(link('/assets/zips/'))}" defer></script><script src="${esc(asset('/assets/ask.js'))}" defer></script>` : ''}
+${script ? `<script src="${esc(asset('/assets/site.js'))}" data-zips="${esc(link('/assets/zips/'))}" defer></script><script src="${esc(asset('/assets/related.js'))}" defer></script><script src="${esc(asset('/assets/ask.js'))}" defer></script>` : ''}
 ${forms ? `<script src="${esc(asset('/assets/forms.js'))}" defer></script>` : ''}
 ${captcha ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 ${account ? `<script src="${esc(asset('/assets/account.js'))}" defer></script>` : ''}
@@ -1364,6 +1365,10 @@ function eventsPage(list) {
       <p><strong>No signings match those filters.</strong> Try clearing one, or if you know about a signing we don't have, add it.</p>
       <a class="btn btn-accent" href="${esc(link('/add/'))}">${ICON.plus}Submit A Signing</a>
     </div>
+  </div>
+  <div class="related" id="related" data-src="${esc(link('/related.json'))}" data-teams="${esc(link('/teams/'))}" data-events="${esc(link('/events/'))}" aria-labelledby="related-h" role="region" hidden>
+    <div class="section-head"><h2 id="related-h"></h2><a class="more" href="${esc(link('/events/'))}"><span data-related-more></span> ${ICON.arrow}</a></div>
+    <div class="grid grid-feed" data-related-cards></div>
   </div>
 </section>`;
   return page({
@@ -1945,6 +1950,42 @@ function favOptions(list, athletes) {
   const have = new Set([...options].map(slugify));
   for (const n of [...RARE_SIGNERS.map((r) => r.name), ...POPULAR_NAMES]) if (!have.has(slugify(n))) { have.add(slugify(n)); options.add(n); }
   return [...options].filter((o) => typeof o === 'string' && o.trim()).sort((a, b) => a.localeCompare(b));
+}
+
+// /related.json, for the "related signings" row under a search on /events/ (assets/related.js): who each
+// signer is, so a search can suggest teammates even when the signer has nothing listed.
+// teams: [name, page slug or '', sport]; who: { name: [sport, category, team numbers, longest stay first] }.
+function relatedIndex(all, athletes) {
+  const teams = [], at = new Map(), who = {};
+  const teamNo = (name, sport) => {
+    if (!at.has(name)) { at.set(name, teams.length); teams.push([name, slugify(name), sport]); }
+    return at.get(name);
+  };
+  const SPORT = { NFL: 'football', MLB: 'baseball', NBA: 'basketball', NHL: 'hockey', WNBA: 'basketball' };
+  for (const lg of LEAGUES) for (const t of lg.teams) teamNo(t, SPORT[lg.key]);
+  const current = new Set(at.keys());
+  for (const s of all) for (const n of s.names) {
+    const k = n.trim();
+    if (k && !who[k]) who[k] = [s.names.length === 1 ? s.sportKnown : realSport(s.sport) ? s.sport.toLowerCase() : '', s.category || '', []];
+  }
+  for (const rows of athletes.values()) {
+    if (rows.length > 1) continue; // two people with one name: can't tell which is meant
+    const a = rows[0], years = new Map();
+    for (const t of a.teams) {
+      const name = t?.team && (FRANCHISE_OF[t.team] || t.team);
+      if (current.has(name)) years.set(name, (years.get(name) || 0) + Math.max(1, (t.to_year || THIS_YEAR) - (t.from_year || t.to_year || THIS_YEAR) + 1));
+    }
+    const k = a.name.trim();
+    const was = who[k] || ['', '', []];
+    who[k] = [was[0] || (realSport(a.sport) ? a.sport.toLowerCase() : ''), was[1] || (realSport(a.sport) ? 'Sports' : 'Entertainment'), [...years].sort((x, y) => y[1] - x[1]).map(([t]) => at.get(t))];
+  }
+  for (const p of POPULAR_TEAMS) {
+    const no = p.teams.map((t) => at.get(t));
+    if (no.includes(undefined)) throw new Error(`popular-teams.mjs: unknown team for ${p.name}`);
+    if (!who[p.name]?.[2].length) who[p.name] = [p.sport, p.category, no];
+    who[p.name][3] = 1; // a big name: wins when a search fits two people
+  }
+  return { teams, who };
 }
 
 function signupPage(list, athletes) {
@@ -3719,6 +3760,7 @@ async function main() {
   await put('events/index.html', eventsPage(list));
   // Names for the favorites boxes (assets/suggest.js), fetched when someone starts typing.
   await put('fav-names.json', JSON.stringify({ popular: [...RARE_SIGNERS.map((r) => r.name), ...POPULAR_NAMES, 'Ken Griffey Sr.', ...LEAGUES.flatMap((lg) => lg.teams)], names: favOptions(list, athletes), current: LEAGUES.flatMap((lg) => lg.teams), teams: [...new Set([...LEAGUES.flatMap((lg) => lg.teams), ...[...athletes.values()].flat().flatMap((a) => a.teams.map((t) => t.team))])].filter(Boolean) }));
+  await put('related.json', JSON.stringify(relatedIndex(all, athletes)));
   for (const s of list) {
     const { html, ics } = signingPage(s, list);
     await put(`signing/${s.slug}/index.html`, html);

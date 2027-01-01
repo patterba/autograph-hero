@@ -124,6 +124,8 @@
   var hitCards = [];
   window.ahSearch = {
     hits: function () { return hitCards.length; },
+    // For assets/related.js: signings that fit the pickers but not the search words.
+    others: function () { return cards.filter(function (c) { return c.ahFits && !c.ahHit; }); },
     names: function () {
       return hitCards.map(function (c) { var h = c.querySelector('h3'); return h ? h.textContent.trim() : ''; }).filter(function (n) { return n && !/ & |, /.test(n); });
     }
@@ -161,8 +163,7 @@
     cards.forEach(function (c) {
       var hit = matches(c);
       if (hit) { searchHits++; hitCards.push(c); }
-      var ok = hit &&
-        (!type || hasType(c, type)) &&
+      var ok = (!type || hasType(c, type)) &&
         (!what || (byCat ? c.getAttribute('data-cat') === what : (c.getAttribute('data-sport') || '').toLowerCase() === what.toLowerCase())) &&
         // "Mail-in" in the state picker: mail-ins have no state, they ship anywhere.
         (!state || (state === 'mail-in' ? hasType(c, 'mail-in') : c.getAttribute('data-state') === state));
@@ -173,9 +174,11 @@
       }
       if (ok && top) {
         var p = c.getAttribute('data-price');
-        if (p === '') unpriced++;
+        if (p === '' && hit) unpriced++;
         ok = p !== '' && Number(p) <= top;
       }
+      c.ahHit = hit; c.ahFits = ok;
+      ok = ok && hit;
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -194,6 +197,7 @@
     // The "Submit A Signing" card in the results steps aside when the no-results message (which has its own button) shows.
     var promo = document.querySelector('#results .promo');
     if (promo) promo.hidden = shown === 0;
+    if (window.ahRelated) window.ahRelated();
     // Ads only between enough results: one needs 7 matching signings since the previous ad (or the top)
     // and at least one after it, so a short search never shows ads bunched together.
     var seen = 0, sinceAd = 0;

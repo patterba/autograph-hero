@@ -978,3 +978,8 @@ details.stat-connect[open] summary { margin-bottom: 12px; }
 .askf .askf-fine { font-size: 14px; text-align: center; color: #CFC8BA; }
 .askf a { color: inherit; }
 .askf-done p { text-align: center; }
+
+/* Related signings under a search on /events/ (assets/related.js) */
+.related { display: flex; flex-direction: column; gap: 24px; margin-top: 32px; }
+.related[hidden] { display: none; }
+.related .section-head h2 { font-size: clamp(30px, 3.4vw, 44px); overflow-wrap: anywhere; }
