@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8290@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Trent Brown autograph signing
+DESCRIPTION:Time: 5:00 PM signing\, 5:30 PM reading\; only books bought at Lemuria signed\nDetails: https://www.lemuriabooks.com/Murder-at-Ole-Miss-p/9798895270790.htm\nConfirm details with the organizer before you go.
+LOCATION:Lemuria Books\, Jackson\, MS
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Trent Brown autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

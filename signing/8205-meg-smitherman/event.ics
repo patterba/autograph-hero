@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8205@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Meg Smitherman autograph signing
+DESCRIPTION:Time: 7:00–9:00pm\nDetails: https://therippedbodice.com/event/2027-01-12/meg-smitherman-la-event-deathsworn\nConfirm details with the organizer before you go.
+LOCATION:The Ripped Bodice\, 3806 Main Street\, Culver City\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Meg Smitherman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

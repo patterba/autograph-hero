@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8202@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:D-Von Dudley autograph signing
+DESCRIPTION:Time: Convention 10 AM–4 PM ET\; signing time TBA\nDetails: https://www.charliescomiccon.com/events/charlie-s-tcg-con-punta-gorda\nConfirm details with the organizer before you go.
+LOCATION:Charlotte Harbor Event & Conference Center\, 75 Taylor Street\, Punta Gorda\, FL
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: D-Von Dudley autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

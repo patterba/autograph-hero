@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8306@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Kristen Naiman autograph signing
+DESCRIPTION:Time: 7:00 PM\; ticket includes a signed copy of Real Style\nDetails: https://bluewillowbookshop.com/event/naiman-2027\nConfirm details with the organizer before you go.
+LOCATION:Blue Willow Bookshop Annex\, 14532 Memorial Drive\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kristen Naiman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

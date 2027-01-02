@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8360@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Margot Kelman autograph signing
+DESCRIPTION:Time: 6:30pm\nDetails: https://quailridgebooks.com/event/margotkelman27\nConfirm details with the organizer before you go.
+LOCATION:Quail Ridge Books\, Raleigh\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Margot Kelman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

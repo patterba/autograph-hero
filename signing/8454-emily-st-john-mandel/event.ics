@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8454@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Emily St. John Mandel autograph signing
+DESCRIPTION:Time: 7:30pm (ticketed)\nDetails: https://brazosbookstore.com/event/2027-01-25/inprint-emily-st-john-mandel\nConfirm details with the organizer before you go.
+LOCATION:Alley Theatre\, 615 Texas Avenue\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Emily St. John Mandel autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

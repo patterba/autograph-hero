@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8399@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Emily Zaiden autograph signing
+DESCRIPTION:Time: 4:00pm\nDetails: https://vromansbookstore.com/event/2027-01-09/emily-zaiden\nConfirm details with the organizer before you go.
+LOCATION:Vroman's Bookstore\, 695 E. Colorado Blvd\, Pasadena\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Emily Zaiden autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8344@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Sebastian Walcott autograph signing
+DESCRIPTION:Time: Photo op 1:00 pm\, autographs 1:15 pm\nDetails: https://www.dallascardshow.com/autographlineup#sebastian-walcott\nConfirm details with the organizer before you go.
+LOCATION:Allen\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sebastian Walcott autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

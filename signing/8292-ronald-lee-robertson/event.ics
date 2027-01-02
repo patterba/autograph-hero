@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8292@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Ronald Lee Robertson autograph signing
+DESCRIPTION:Time: 5:00 PM signing\, 5:30 PM conversation\; only books bought at Lemuria signed\nDetails: https://www.lemuriabooks.com/Goliath-p/9781668204016.htm\nConfirm details with the organizer before you go.
+LOCATION:Lemuria Books\, Jackson\, MS
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Ronald Lee Robertson autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

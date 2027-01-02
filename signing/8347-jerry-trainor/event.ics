@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8347@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271213
+SUMMARY:Jerry Trainor autograph signing
+DESCRIPTION:Time: All 3 Days\nDetails: https://galaxycon.com/pages/galaxycon-columbus-guests#jerry-trainor\nConfirm details with the organizer before you go.
+LOCATION:Greater Columbus Convention Center\, 400 N High St\, Columbus\, OH
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jerry Trainor autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

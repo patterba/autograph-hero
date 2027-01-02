@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8374@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270301
+SUMMARY:Rick Hearst autograph signing
+DESCRIPTION:Time: Fri\, Sat\, Sun\nDetails: https://madmonster.com/carolina-2027/#rick-hearst\nConfirm details with the organizer before you go.
+LOCATION:Embassy Suites by Hilton\, Concord\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Rick Hearst autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

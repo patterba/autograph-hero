@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8288@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Deborah Johnson autograph signing
+DESCRIPTION:Time: 5:00 PM signing\, 5:30 PM reading\; only books bought at Lemuria signed\nDetails: https://www.lemuriabooks.com/Washington-and-Leigh-p/9798228632837.htm\nConfirm details with the organizer before you go.
+LOCATION:Lemuria Books\, Jackson\, MS
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Deborah Johnson autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8446@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Order deadline: Anthony Hopkins autograph signing
+DESCRIPTION:Time: Order cut-off Jan 15\; items must be sent by Jan 18\nDetails: https://twincitiescomics.com/product/anthony-hopkins-autograph-send-in/\nConfirm details with the organizer before you go.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Order deadline tomorrow: Anthony Hopkins
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

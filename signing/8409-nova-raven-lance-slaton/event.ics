@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8409@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:Nova Raven & Lance Slaton autograph signing
+DESCRIPTION:Time: 11:00am\nDetails: https://vromansbookstore.com/event/2027-01-24/local-author-day-young-readers\nConfirm details with the organizer before you go.
+LOCATION:Vroman's Bookstore\, 695 E. Colorado Blvd\, Pasadena\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Nova Raven & Lance Slaton autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

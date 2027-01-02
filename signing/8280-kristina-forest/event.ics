@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8280@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Kristina Forest autograph signing
+DESCRIPTION:Time: 7:00–9:00pm\nDetails: https://therippedbodice.com/event/2027-01-08/kristina-forest-brooklyn-event-unrequited-love-department\nConfirm details with the organizer before you go.
+LOCATION:The Ripped Bodice Brooklyn\, 218 5th Ave\, Brooklyn\, NY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kristina Forest autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8270@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Lynn Adams autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://thirdplacebooks.com/events/lynn-adams\nConfirm details with the organizer before you go.
+LOCATION:Third Place Books Ravenna\, 6504 20th Ave NE\, Seattle\, WA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Lynn Adams autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

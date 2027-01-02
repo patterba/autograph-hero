@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8309@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Daniel Susac autograph signing
+DESCRIPTION:Time: 1:00 PM start\; one autograph per person\nDetails: https://www.trifectacollectibles.com/event/daniel-susac-free-autograph-signing-centercourt-cards-roseville/\nConfirm details with the organizer before you go.
+LOCATION:CenterCourt Cards\, 307 Lincoln St\, Roseville\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Daniel Susac autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

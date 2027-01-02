@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8415@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:Robyn Hitchcock autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://booksoup.com/event/2027-01-07/robyn-hitchcock-conversation-alex-winter-discusses-signs-stranded-future\nConfirm details with the organizer before you go.
+LOCATION:Book Soup\, 8818 Sunset Blvd\, West Hollywood\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Robyn Hitchcock autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

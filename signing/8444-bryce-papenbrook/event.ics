@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8444@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270423
+DTEND;VALUE=DATE:20270426
+SUMMARY:Bryce Papenbrook autograph signing
+DESCRIPTION:Details: https://lvlupexpo.com/guests/#bryce-papenbrook\nConfirm details with the organizer before you go.
+LOCATION:Las Vegas Convention Center\, South Hall\, 3150 Paradise Rd\, Las Vegas\, NV
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Bryce Papenbrook autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

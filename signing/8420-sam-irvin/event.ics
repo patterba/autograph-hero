@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8420@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Sam Irvin autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://booksoup.com/event/2027-01-15/sam-irvin-conversation-joe-dante-discusses-signs-captain-samouflage-and-count\nConfirm details with the organizer before you go.
+LOCATION:Book Soup\, 8818 Sunset Blvd\, West Hollywood\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sam Irvin autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

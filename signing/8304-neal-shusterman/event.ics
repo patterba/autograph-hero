@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8304@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Neal Shusterman autograph signing
+DESCRIPTION:Time: 4:00 PM\; signing line requires buying Rising Thunder at Blue Willow\nDetails: https://bluewillowbookshop.com/event/shusterman-2027\nConfirm details with the organizer before you go.
+LOCATION:Blue Willow Bookshop\, 14532 Memorial Drive\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Neal Shusterman autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

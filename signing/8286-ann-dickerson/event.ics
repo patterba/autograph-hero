@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8286@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Ann Dickerson autograph signing
+DESCRIPTION:Time: 10:30 AM storytime and signing\; only books bought at Lemuria signed\nDetails: https://www.lemuriabooks.com/Rescuing-Finnley-p/9798234265340.htm\nConfirm details with the organizer before you go.
+LOCATION:Lemuria Books\, Jackson\, MS
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Ann Dickerson autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

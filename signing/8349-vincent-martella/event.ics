@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8349@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270531
+SUMMARY:Vincent Martella autograph signing
+DESCRIPTION:Details: https://galaxycon.com/pages/galaxycon-oklahoma-city-guests#vincent-martella\nConfirm details with the organizer before you go.
+LOCATION:Oklahoma City\, OK
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Vincent Martella autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

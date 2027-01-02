@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8423@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Jessica Carbino autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://booksoup.com/event/2027-01-25/jessica-carbino\nConfirm details with the organizer before you go.
+LOCATION:Book Soup\, 8818 Sunset Blvd\, West Hollywood\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jessica Carbino autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

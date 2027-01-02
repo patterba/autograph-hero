@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8417@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Deadmau5 autograph signing
+DESCRIPTION:Time: 1:00pm (tickets via Eventbrite)\nDetails: https://booksoup.com/event/2027-01-09/deadmau5-signs-booktitlegoeshere-25-years-deadmau5\nConfirm details with the organizer before you go.
+LOCATION:Book Soup\, 8818 Sunset Blvd\, West Hollywood\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Deadmau5 autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8453@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Patricia Knight Meyer autograph signing
+DESCRIPTION:Time: 6:30-8:00pm\nDetails: https://brazosbookstore.com/event/2027-01-21/patricia-knight-meyer-wonderland\nConfirm details with the organizer before you go.
+LOCATION:Brazos Bookstore\, 2421 Bissonnet Street\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Patricia Knight Meyer autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

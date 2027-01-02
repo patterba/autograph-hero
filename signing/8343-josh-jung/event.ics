@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8343@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Josh Jung autograph signing
+DESCRIPTION:Time: Photo op 3:00 pm\, autographs 3:15 pm\nDetails: https://www.dallascardshow.com/autographlineup#josh-jung\nConfirm details with the organizer before you go.
+LOCATION:Allen\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Josh Jung autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

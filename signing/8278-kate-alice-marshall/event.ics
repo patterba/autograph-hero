@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8278@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Kate Alice Marshall autograph signing
+DESCRIPTION:Time: 7:00pm\nDetails: https://thirdplacebooks.com/events/kate-alice-marshall\nConfirm details with the organizer before you go.
+LOCATION:Third Place Books Lake Forest Park\, 17171 Bothell Way NE\, Lake Forest Park\, WA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kate Alice Marshall autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

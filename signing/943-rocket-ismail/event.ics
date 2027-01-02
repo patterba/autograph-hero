@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-943@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Rocket Ismail autograph signing
+DESCRIPTION:Time: Trade Night 6:00-7:00 pm\, Autograph Stage\nDetails: https://www.dallascardshow.com/autographlineup#rocket-ismail\nConfirm details with the organizer before you go.
+LOCATION:Allen\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Rocket Ismail autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

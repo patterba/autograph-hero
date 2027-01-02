@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8305@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Jennifer E. Smith autograph signing
+DESCRIPTION:Time: 6:00 PM\; sold out\; ticket includes one pre-signed copy\nDetails: https://bluewillowbookshop.com/event/jennifer-smith-2027\nConfirm details with the organizer before you go.
+LOCATION:Memorial Drive Presbyterian Church\, 11612 Memorial Drive\, Houston\, TX
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Jennifer E. Smith autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

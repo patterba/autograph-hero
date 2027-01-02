@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8295@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:Kimberly Ann Johnson autograph signing
+DESCRIPTION:Time: 5:00 PM signing\, 5:30 PM conversation with Catherine Simone Gray\; only books bought at Lemuria signed\nDetails: https://www.lemuriabooks.com/Erotic-Seasons-p/9781649633743.htm\nConfirm details with the organizer before you go.
+LOCATION:Lemuria Books\, Jackson\, MS
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kimberly Ann Johnson autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

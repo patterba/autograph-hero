@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8259@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270614
+SUMMARY:Joey Vazquez autograph signing
+DESCRIPTION:Details: https://www.heroesonline.com/heroescon/featured-guests/#joey-vazquez\nConfirm details with the organizer before you go.
+LOCATION:Charlotte Convention Center\, 501 S. College St.\, Charlotte\, NC
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Joey Vazquez autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

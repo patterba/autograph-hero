@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8366@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:Kaelon Black & Osa Odighizuwa autograph signing
+DESCRIPTION:Time: Signing times TBA\; mail-in deadline Feb 2\nOrder deadline: Tuesday\, February 2\, 2027\nDetails: https://www.trifectacollectibles.com/event/kaelon-black-osa-odighizuwa-autograph-event-public-signing/\nConfirm details with the organizer before you go.
+LOCATION:East Bay Card Show\, Santa Clara County Fairgrounds\, 344 Tully Rd\, San Jose\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Kaelon Black & Osa Odighizuwa autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

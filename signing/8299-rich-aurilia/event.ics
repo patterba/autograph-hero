@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8299@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Rich Aurilia autograph signing
+DESCRIPTION:Time: Time TBA\nDetails: https://www.trifectacollectibles.com/event/rich-aurilia-in-store-signing-true-sports-cards-collectibles-rocklin/\nConfirm details with the organizer before you go.
+LOCATION:True Sports Cards & Collectibles\, 6661 Stanford Ranch Rd\, Suite P\, Rocklin\, CA
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Rich Aurilia autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

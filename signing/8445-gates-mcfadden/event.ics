@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Autograph Hero//EN
+BEGIN:VEVENT
+UID:signing-8445@autographhero.com
+DTSTAMP:20270102T000000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271213
+SUMMARY:Gates McFadden autograph signing
+DESCRIPTION:Time: All 3 Days\nDetails: https://galaxycon.com/pages/galaxycon-columbus-guests#gates-mcfadden\nConfirm details with the organizer before you go.
+LOCATION:Greater Columbus Convention Center\, 400 N High St\, Columbus\, OH
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Gates McFadden autograph signing
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
